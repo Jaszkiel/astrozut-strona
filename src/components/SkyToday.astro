@@ -1,0 +1,66 @@
+---
+// Pas „Niebo dziś”: wartości policzone przy budowaniu, odświeżane w przeglądarce.
+import { site, type Lang } from '../site.config';
+import { t as tr } from '../i18n/ui';
+import { skyToday, moonPath, planetNames } from '../lib/sky';
+import { fmtTime, fmtDate } from '../lib/format';
+
+interface Props { lang: Lang }
+const { lang } = Astro.props;
+const t = tr(lang);
+const o = site.observer;
+const s = skyToday(new Date(), o.lat, o.lon, o.height);
+const tm = (d: Date | null) => (d ? fmtTime(d, lang) : '—');
+const planets = s.planets.length ? s.planets.map((p) => `${planetNames[lang][p.id as keyof typeof planetNames.pl]} ${p.dir}`).join(', ') : t('today.none');
+const strings = { none: t('today.none'), names: planetNames[lang], locale: t('date.locale'), tz: o.timeZone };
+---
+<section class="today" aria-labelledby="today-h" data-lat={o.lat} data-lon={o.lon} data-h={o.height} data-strings={JSON.stringify(strings)}>
+  <div class="wrap row">
+    <h2 id="today-h">{t('today.title')}<span class="muted where">{o.city}</span></h2>
+    <dl>
+      <div><dt>{t('today.sunset')}</dt><dd data-f="sunset">{tm(s.sunset)}</dd></div>
+      <div><dt>{t('today.dark')}</dt><dd data-f="dark">{tm(s.dark)}</dd></div>
+      <div class="moon">
+        <svg viewBox="-22 -22 44 44" width="34" height="34" aria-hidden="true"><circle r="20" class="d" /><path data-f="moonpath" d={moonPath(s.moonFraction, s.moonWaxing)} class="l" /></svg>
+        <div><dt>{t('today.moon')}</dt><dd><span data-f="moonpct">{Math.round(s.moonFraction * 100)}%</span> · {t('today.moonrise')} <span data-f="moonrise">{tm(s.moonrise)}</span></dd></div>
+      </div>
+      <div class="wide"><dt>{t('today.planets')}</dt><dd data-f="planets">{planets}</dd></div>
+      <div><dt>{t('today.nextFull')}</dt><dd data-f="full">{fmtDate(s.nextFull, lang)}</dd></div>
+    </dl>
+  </div>
+</section>
+<script>
+  import { skyToday, moonPath } from '../lib/sky';
+  const el = document.querySelector<HTMLElement>('.today');
+  if (el) {
+    const S = JSON.parse(el.dataset.strings!);
+    const s = skyToday(new Date(), +el.dataset.lat!, +el.dataset.lon!, +el.dataset.h!);
+    const time = new Intl.DateTimeFormat(S.locale, { hour: '2-digit', minute: '2-digit', timeZone: S.tz });
+    const date = new Intl.DateTimeFormat(S.locale, { day: 'numeric', month: 'long', year: 'numeric', timeZone: S.tz });
+    const set = (f: string, v: string) => { const n = el.querySelector(`[data-f="${f}"]`); if (n) n.textContent = v; };
+    const tm = (d: Date | null) => (d ? time.format(d) : '—');
+    set('sunset', tm(s.sunset)); set('dark', tm(s.dark)); set('moonrise', tm(s.moonrise));
+    set('moonpct', Math.round(s.moonFraction * 100) + '%');
+    el.querySelector('[data-f="moonpath"]')?.setAttribute('d', moonPath(s.moonFraction, s.moonWaxing));
+    set('planets', s.planets.length ? s.planets.map((p) => `${S.names[p.id]} ${p.dir}`).join(', ') : S.none);
+    set('full', date.format(s.nextFull));
+  }
+</script>
+<style>
+  .today { border-block: 1px solid var(--line); background: var(--surface); }
+  .row { display: grid; gap: 14px 40px; padding-block: 22px; align-items: center; }
+  h2 { font-size: var(--step-1); font-weight: 800; display: flex; flex-direction: column; gap: 2px; }
+  .where { font: 400 var(--step--1)/1.2 var(--font-body); }
+  dl { margin: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px 28px; }
+  dt { font-size: var(--step--1); color: var(--muted); }
+  dd { margin: 0; font-weight: 700; font-variant-numeric: tabular-nums; }
+  .moon { display: flex; gap: 10px; align-items: center; }
+  .wide { grid-column: 1 / -1; }
+  .d { fill: var(--sky-edge); stroke: var(--line); }
+  .l { fill: var(--ink); }
+  @media (min-width: 900px) {
+    .row { grid-template-columns: auto 1fr; }
+    dl { grid-template-columns: auto auto auto minmax(0, 1.4fr) auto; }
+    .wide { grid-column: auto; }
+  }
+</style>

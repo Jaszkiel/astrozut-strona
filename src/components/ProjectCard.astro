@@ -1,0 +1,29 @@
+---
+import { Image } from 'astro:assets';
+import type { Lang } from '../site.config';
+import { t as tr } from '../i18n/ui';
+import { url } from '../lib/format';
+import type { Item } from '../lib/content';
+interface Props { lang: Lang; project: Item<'projects'> }
+const { lang, project } = Astro.props;
+const t = tr(lang);
+const d = project.data;
+---
+<article class="project" data-tags={d.tags.join(' ')}>
+  {d.cover && <Image src={d.cover} alt="" widths={[480, 800]} sizes="(min-width: 960px) 380px, 100vw" class="cover" />}
+  <div class="body">
+    <p class="meta"><span class="chip" data-tone={d.status}>{t(`status.${d.status}`)}</span></p>
+    <h3><a href={url(lang, 'projects', project.slug)}>{d.title}</a></h3>
+    <p class="muted">{d.summary}</p>
+    <p class="tags">{d.tags.map((x) => <span>#{x}</span>)}</p>
+  </div>
+</article>
+<style>
+  .project { position: relative; display: grid; grid-template-rows: auto 1fr; border: 1px solid var(--line); border-radius: var(--radius); overflow: hidden; background: var(--surface); }
+  .project:hover { border-color: var(--gold); }
+  .cover { width: 100%; aspect-ratio: 3 / 2; object-fit: cover; }
+  .body { display: grid; gap: 10px; padding: 18px; align-content: start; }
+  h3 a { text-decoration: none; }
+  h3 a::after { content: ''; position: absolute; inset: 0; }
+  .tags { display: flex; flex-wrap: wrap; gap: 4px 10px; font-size: var(--step--1); color: var(--teal); }
+</style>

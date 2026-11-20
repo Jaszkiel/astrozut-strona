@@ -1,0 +1,38 @@
+---
+import { Image } from 'astro:assets';
+import type { Lang } from '../site.config';
+import { t as tr } from '../i18n/ui';
+import { fmtDate, url } from '../lib/format';
+import type { Item } from '../lib/content';
+interface Props { lang: Lang; posts: Item<'posts'>[] }
+const { lang, posts } = Astro.props;
+const t = tr(lang);
+---
+<ol class="posts">
+  {posts.map((p) => (
+    <li class="post">
+      <div class="text">
+        <p class="meta muted tnum">
+          <span>{t(`kindpost.${p.data.kind}`)}</span>
+          <time datetime={p.data.date.toISOString()}>{fmtDate(p.data.date, lang)}</time>
+          {p.fallback && <span class="chip">{t('blog.only')}</span>}
+        </p>
+        <h3><a href={url(p.fallback ? 'pl' : lang, 'blog', p.slug)} hreflang={p.fallback ? 'pl' : undefined}>{p.data.title}</a></h3>
+        <p class="muted">{p.data.description}</p>
+      </div>
+      {p.data.cover && <Image src={p.data.cover} alt="" widths={[320, 640]} sizes="(min-width: 900px) 260px, 40vw" class="thumb" loading="lazy" />}
+    </li>
+  ))}
+</ol>
+<style>
+  .posts { list-style: none; margin: 0; padding: 0; border-top: 1px solid var(--line); }
+  .post { position: relative; display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 20px; padding-block: 24px; border-bottom: 1px solid var(--line); align-items: center; }
+  .text { display: grid; gap: 8px; max-width: var(--measure); }
+  .meta { display: flex; flex-wrap: wrap; gap: 4px 14px; font-size: var(--step--1); align-items: center; }
+  h3 { font-size: var(--step-2); font-weight: 800; }
+  h3 a { text-decoration: none; }
+  h3 a::after { content: ''; position: absolute; inset: 0; }
+  .post:hover h3 { color: var(--gold); }
+  .thumb { width: clamp(96px, 22vw, 260px); aspect-ratio: 4 / 3; object-fit: cover; border-radius: var(--radius); }
+  @media (max-width: 560px) { .post { grid-template-columns: 1fr; } .thumb { order: -1; width: 100%; aspect-ratio: 16 / 9; } }
+</style>

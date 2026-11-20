@@ -1,0 +1,49 @@
+---
+import Base from '../../../layouts/Base.astro';
+import PageHead from '../../../components/PageHead.astro';
+import { langs, site, type Lang } from '../../../site.config';
+import { t as tr } from '../../../i18n/ui';
+export const getStaticPaths = () => langs.map((lang) => ({ params: { lang } }));
+const lang = Astro.params.lang as Lang;
+const t = tr(lang);
+const pl = lang === 'pl';
+const board = [
+  [pl ? 'Przewodnicząca / przewodniczący' : 'President', pl ? 'Imię Nazwisko' : 'Name Surname'],
+  [pl ? 'Sekcja Obserwacyjna' : 'Observing section', pl ? 'Imię Nazwisko' : 'Name Surname'],
+  [pl ? 'Zespół Radio' : 'Radio team', pl ? 'Imię Nazwisko' : 'Name Surname'],
+  [pl ? 'Opiekun naukowy' : 'Faculty advisor', pl ? 'dr Imię Nazwisko' : 'Dr Name Surname'],
+];
+---
+<Base lang={lang} title={t('about.title')}>
+  <PageHead title={t('about.title')} intro={pl
+    ? 'Jesteśmy kołem naukowym studentów, którzy chcą zajmować się astronomią w praktyce: obserwować, mierzyć i budować własne instrumenty.'
+    : 'We are a student society for people who want to do astronomy in practice: observe, measure and build our own instruments.'} />
+  <div class="wrap about">
+    <section class="prose">
+      <h2>{pl ? 'Co robimy' : 'What we do'}</h2>
+      <p>{pl
+        ? 'Prowadzimy cotygodniowe spotkania, pokazy nieba dla wszystkich chętnych i wyjazdy obserwacyjne. Mamy cztery teleskopy, kamery astronomiczne i budujemy radioteleskop na linię wodoru 21 cm.'
+        : 'We hold weekly meetings, public sky viewings and observing trips. We own four telescopes and astronomy cameras, and we are building a 21 cm hydrogen-line radio telescope.'}</p>
+      <h2>{pl ? 'Jak dołączyć' : 'How to join'}</h2>
+      <p>{pl
+        ? 'Wystarczy wypełnić krótkie zgłoszenie i przyjść na najbliższe spotkanie. Nie musisz studiować fizyki.'
+        : 'Fill in a short form and come to the next meeting. You do not need to study physics.'}</p>
+      <p><a class="btn btn-primary" href={site.joinUrl}>{t('join.cta')}</a></p>
+    </section>
+    <section aria-labelledby="board-h">
+      <h2 id="board-h" class="h2">{pl ? 'Zarząd' : 'Board'}</h2>
+      <dl class="board">{board.map(([r, n]) => <div><dt>{r}</dt><dd>{n}</dd></div>)}</dl>
+      <p class="muted small">{pl ? 'Dane osób publikujemy za ich zgodą.' : 'Personal details are published with consent.'}</p>
+    </section>
+  </div>
+</Base>
+<style>
+  .about { display: grid; gap: 48px; padding-bottom: 48px; }
+  @media (min-width: 960px) { .about { grid-template-columns: minmax(0, 1.3fr) minmax(0, 0.7fr); } }
+  .h2 { font-size: var(--step-2); margin-bottom: 18px; }
+  .board { margin: 0; display: grid; gap: 14px; }
+  .board div { padding-bottom: 12px; border-bottom: 1px solid var(--line); }
+  dt { color: var(--muted); font-size: var(--step--1); }
+  dd { margin: 0; font-weight: 700; }
+  .small { font-size: var(--step--1); margin-top: 12px; }
+</style>

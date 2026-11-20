@@ -1,0 +1,16 @@
+<script>
+  // Odliczanie do wydarzeń oznaczonych [data-countdown].
+  const fmt = (ms: number) => {
+    const m = Math.floor(ms / 60e3), d = Math.floor(m / 1440), h = Math.floor((m % 1440) / 60), mm = m % 60;
+    return d > 0 ? `${d} d ${h} h` : `${h} h ${String(mm).padStart(2, '0')} min`;
+  };
+  const tick = () => {
+    document.querySelectorAll<HTMLElement>('[data-countdown]').forEach((el) => {
+      const card = el.closest<HTMLElement>('[data-start]')!;
+      const start = Date.parse(card.dataset.start!), end = Date.parse(card.dataset.end!), now = Date.now();
+      el.textContent = now < start ? `${el.dataset.labelIn} ${fmt(start - now)}` : now < end ? el.dataset.labelNow! : '';
+    });
+  };
+  tick();
+  setInterval(tick, 30e3);
+</script>

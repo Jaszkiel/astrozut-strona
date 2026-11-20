@@ -1,0 +1,141 @@
+---
+import Base from '../../layouts/Base.astro';
+import SkyChart from '../../components/SkyChart.astro';
+import SkyToday from '../../components/SkyToday.astro';
+import EventCard from '../../components/EventCard.astro';
+import Countdown from '../../components/Countdown.astro';
+import ProjectGrid from '../../components/ProjectGrid.astro';
+import Gallery from '../../components/Gallery.astro';
+import PostList from '../../components/PostList.astro';
+import { getCollection } from 'astro:content';
+import { getLocalised, byDateDesc } from '../../lib/content';
+import { site, langs, type Lang } from '../../site.config';
+import { t as tr } from '../../i18n/ui';
+import { url, fmtWeekday, fmtTime } from '../../lib/format';
+
+export const getStaticPaths = () => langs.map((lang) => ({ params: { lang } }));
+const lang = Astro.params.lang as Lang;
+const t = tr(lang);
+const now = new Date();
+const events = (await getLocalised('events', lang))
+  .filter((e) => (e.data.end ?? e.data.start) > now)
+  .sort((a, b) => a.data.start.valueOf() - b.data.start.valueOf());
+const projects = (await getLocalised('projects', lang)).sort((a, b) => a.data.order - b.data.order);
+const posts = (await getLocalised('posts', lang)).sort(byDateDesc).slice(0, 3);
+const photos = (await getCollection('photos')).sort((a, b) => b.data.date.valueOf() - a.data.date.valueOf());
+const next = events[0];
+const sections = lang === 'pl'
+  ? [
+      ['Obserwacje', 'Pokazy nieba, noce meteorów i wyjazdy pod ciemne niebo. Teleskopy od 80 do 200 mm.'],
+      ['Astrofotografia', 'Od zdjęć telefonem po kamery astronomiczne i obróbkę stacków.'],
+      ['Radioastronomia', 'Budujemy radioteleskop na linię wodoru i piszemy do niego oprogramowanie.'],
+      ['Popularyzacja', 'Wykłady, pokazy w szkołach i artykuły na tej stronie.'],
+    ]
+  : [
+      ['Observing', 'Public viewings, meteor nights and trips to dark skies. Telescopes from 80 to 200 mm.'],
+      ['Astrophotography', 'From phone shots to astronomy cameras and stack processing.'],
+      ['Radio astronomy', 'We are building a hydrogen-line radio telescope and writing its software.'],
+      ['Outreach', 'Lectures, school visits and articles on this site.'],
+    ];
+---
+<Base lang={lang}>
+  <section class="hero wrap">
+    <div class="hero-text">
+      <h1>{site.fullName[lang]}</h1>
+      <p class="lead">{t('hero.lead')}</p>
+      <div class="cta">
+        <a class="btn btn-primary" href={site.joinUrl}>{t('hero.join')}</a>
+        {next && (
+          <a class="next" href={url(lang, 'events', next.slug)}>
+            <span class="muted">{t('hero.next')}</span>
+            <strong>{next.data.title}</strong>
+            <span class="tnum">{fmtWeekday(next.data.start, lang)}, {fmtTime(next.data.start, lang)}</span>
+          </a>
+        )}
+      </div>
+    </div>
+    <div class="hero-sky">
+      <p class="sky-label">{t('sky.title')} · {site.observer.city}</p>
+      <SkyChart lang={lang} />
+    </div>
+  </section>
+
+  <SkyToday lang={lang} />
+
+  <section class="section wrap" aria-labelledby="ev-h">
+    <div class="section-head">
+      <h2 id="ev-h">{t('events.title')}</h2>
+      <a class="more" href={url(lang, 'events')}>{t('events.all')}</a>
+    </div>
+    {events.length ? (
+      <ul class="strip" role="list">
+        {events.map((e, i) => <li><EventCard lang={lang} event={e} countdown={i === 0} /></li>)}
+      </ul>
+    ) : <p class="muted">{t('events.none')}</p>}
+  </section>
+  <Countdown />
+
+  <section class="section wrap" aria-labelledby="pr-h">
+    <div class="section-head">
+      <h2 id="pr-h">{t('projects.title')}</h2>
+      <a class="more" href={url(lang, 'projects')}>{t('projects.allLink')}</a>
+    </div>
+    <ProjectGrid lang={lang} projects={projects} />
+  </section>
+
+  <section class="section wrap" aria-labelledby="ga-h">
+    <div class="section-head">
+      <h2 id="ga-h">{t('gallery.title')}</h2>
+      <a class="more" href={url(lang, 'gallery')}>{t('gallery.all')}</a>
+    </div>
+    <Gallery lang={lang} photos={photos} limit={6} />
+  </section>
+
+  <section class="section wrap" aria-labelledby="bl-h">
+    <div class="section-head">
+      <h2 id="bl-h">{t('blog.latest')}</h2>
+      <a class="more" href={url(lang, 'blog')}>{t('blog.all')}</a>
+    </div>
+    <PostList lang={lang} posts={posts} />
+  </section>
+
+  <section class="join" aria-labelledby="jo-h">
+    <div class="wrap join-inner">
+      <div>
+        <h2 id="jo-h">{t('join.title')}</h2>
+        <p class="lead">{t('join.text')}</p>
+        <a class="btn btn-primary" href={site.joinUrl}>{t('join.cta')}</a>
+      </div>
+      <dl class="sections">
+        {sections.map(([h, d]) => <div><dt>{h}</dt><dd>{d}</dd></div>)}
+      </dl>
+    </div>
+  </section>
+</Base>
+
+<style>
+  .hero { display: grid; gap: 28px; padding-block: 28px 40px; align-items: center; }
+  .hero-text { display: grid; gap: 22px; max-width: 34rem; }
+  h1 { font-size: clamp(2.1rem, 4.3vw, 3.7rem); font-weight: 800; line-height: 0.98; letter-spacing: -0.025em; hyphens: manual; }
+  .lead { font-size: var(--step-1); line-height: 1.45; color: var(--muted); max-width: 32rem; }
+  .cta { display: flex; flex-wrap: wrap; gap: 14px 20px; align-items: center; }
+  .next { display: grid; gap: 2px; text-decoration: none; font-size: var(--step--1); padding-left: 16px; border-left: 2px solid var(--teal); }
+  .next strong { font-size: var(--step-0); }
+  .hero-sky { display: grid; gap: 8px; min-width: 0; }
+  .sky-label { text-align: center; font-size: var(--step--1); color: var(--muted); }
+  @media (min-width: 960px) {
+    .hero { grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr); padding-block: 40px 56px; }
+  }
+
+  .strip { list-style: none; margin: 0; padding: 0 0 12px; display: grid; grid-auto-flow: column; grid-auto-columns: minmax(270px, 1fr); gap: 16px; overflow-x: auto; scroll-snap-type: x mandatory; overscroll-behavior-x: contain; }
+  .strip > li { scroll-snap-align: start; min-width: 0; }
+  @media (min-width: 960px) { .strip { grid-auto-columns: calc((100% - 32px) / 3); } }
+
+  .join { background: var(--surface); border-block: 1px solid var(--line); padding-block: clamp(48px, 8vw, 88px); margin-top: 32px; }
+  .join-inner { display: grid; gap: 36px; }
+  .join-inner > div { display: grid; gap: 18px; justify-items: start; max-width: 32rem; }
+  .sections { margin: 0; display: grid; gap: 22px 32px; grid-template-columns: repeat(auto-fit, minmax(min(100%, 230px), 1fr)); }
+  .sections dt { font: 600 var(--step-1)/1.2 var(--font-display); color: var(--gold); margin-bottom: 6px; }
+  .sections dd { margin: 0; color: var(--muted); }
+  @media (min-width: 960px) { .join-inner { grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.2fr); } }
+</style>

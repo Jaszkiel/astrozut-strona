@@ -1,0 +1,28 @@
+{
+  "name": "skn-astro-strona",
+  "type": "module",
+  "version": "0.0.1",
+  "private": true,
+  "scripts": {
+    "dev": "astro dev",
+    "build": "astro build",
+    "preview": "astro preview",
+    "data:stars": "node scripts/build-star-data.mjs"
+  },
+  "dependencies": {
+    "@astrojs/markdown-remark": "7.3.2",
+    "@astrojs/mdx": "8.0.3",
+    "@astrojs/rss": "4.0.18",
+    "@fontsource/atkinson-hyperlegible-next": "5.2.3",
+    "@fontsource/syne": "5.2.6",
+    "astro": "7.3.8",
+    "astronomy-engine": "2.1.19",
+    "katex": "0.16.22",
+    "rehype-katex": "7.0.1",
+    "remark-math": "6.0.0",
+    "sharp": "0.35.5"
+  },
+  "devDependencies": {
+    "d3-celestial": "0.7.35"
+  }
+}

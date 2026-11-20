@@ -1,0 +1,51 @@
+---
+import { Image } from 'astro:assets';
+import { render } from 'astro:content';
+import Base from '../../../layouts/Base.astro';
+import { getLocalised } from '../../../lib/content';
+import { langs, type Lang } from '../../../site.config';
+import { t as tr } from '../../../i18n/ui';
+import { fmtDate, url } from '../../../lib/format';
+
+export async function getStaticPaths() {
+  const paths = [];
+  for (const lang of langs) {
+    // tylko wpisy, które istnieją w danym języku; brakujące tłumaczenia linkują do wersji polskiej
+    for (const post of (await getLocalised('posts', lang)).filter((p) => !p.fallback)) paths.push({ params: { lang, slug: post.slug }, props: { post } });
+  }
+  return paths;
+}
+const { post } = Astro.props;
+const lang = Astro.params.lang as Lang;
+const t = tr(lang);
+const { Content } = await render(post);
+const other = lang === 'pl' ? 'en' : 'pl';
+const altHref = post.available.includes(other) ? url(other, 'blog', post.slug) : url(other, 'blog');
+const d = post.data;
+---
+<Base lang={lang} title={d.title} description={d.description} altHref={altHref}>
+  <article class="wrap post">
+    <header>
+      <p class="meta muted tnum">
+        <a href={url(lang, 'blog')}>{t('blog.back')}</a>
+        <span>{t(`kindpost.${d.kind}`)}</span>
+        <time datetime={d.date.toISOString()}>{fmtDate(d.date, lang)}</time>
+        <span>{d.author}</span>
+      </p>
+      <h1>{d.title}</h1>
+      <p class="lead">{d.description}</p>
+      {d.tags.length > 0 && <p class="tags">{d.tags.map((x) => <span>#{x}</span>)}</p>}
+    </header>
+    {d.cover && <Image src={d.cover} alt={d.coverAlt ?? ''} widths={[800, 1400]} sizes="(min-width: 1100px) 1100px, 100vw" class="cover" />}
+    <div class="prose"><Content /></div>
+  </article>
+</Base>
+<style>
+  .post { display: grid; gap: 32px; padding-block: clamp(32px, 6vw, 64px); }
+  header { display: grid; gap: 16px; max-width: 46rem; }
+  h1 { font-size: clamp(2rem, 4.6vw, 3.4rem); }
+  .meta { display: flex; flex-wrap: wrap; gap: 4px 16px; font-size: var(--step--1); }
+  .lead { font-size: var(--step-1); color: var(--muted); line-height: 1.45; }
+  .tags { display: flex; flex-wrap: wrap; gap: 4px 12px; color: var(--teal); font-size: var(--step--1); }
+  .cover { width: 100%; max-height: 520px; object-fit: cover; border-radius: var(--radius); }
+</style>

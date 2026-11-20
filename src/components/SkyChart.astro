@@ -1,0 +1,258 @@
+---
+// Interaktywna mapa nieba nad miejscem koła (zenit w środku, horyzont na brzegu).
+import { site, type Lang } from '../site.config';
+import { t as tr } from '../i18n/ui';
+import { planetNames } from '../lib/sky';
+
+interface Props { lang: Lang }
+const { lang } = Astro.props;
+const t = tr(lang);
+const o = site.observer;
+const labels = {
+  planets: planetNames[lang],
+  alt: t('sky.alt'),
+  day: t('sky.day'),
+  twilight: t('sky.twilight'),
+  now: t('sky.now'),
+  locale: t('date.locale'),
+  tz: o.timeZone,
+};
+---
+<figure class="sky" data-lat={o.lat} data-lon={o.lon} data-h={o.height} data-labels={JSON.stringify(labels)}>
+  <div class="sky-stage">
+    <canvas aria-label={`${t('sky.title')}: ${o.city}`} role="img"></canvas>
+    <p class="sky-tip" role="status" aria-live="polite" hidden></p>
+    <p class="sky-note" hidden></p>
+    <noscript><p class="sky-note">{t('sky.noscript')}</p></noscript>
+  </div>
+  <figcaption class="sky-controls">
+    <div class="sky-time">
+      <label for="sky-offset">{t('sky.time')}: <output id="sky-clock">--:--</output></label>
+      <input id="sky-offset" type="range" min="-360" max="720" step="10" value="0" />
+      <button type="button" class="sky-reset" data-reset>{t('sky.now')}</button>
+    </div>
+    <div class="sky-toggles">
+      <label><input id="sky-lines" type="checkbox" checked /> {t('sky.lines')}</label>
+      <label><input id="sky-names" type="checkbox" checked /> {t('sky.labels')}</label>
+    </div>
+    <p class="sky-hint">{t('sky.hint')}</p>
+  </figcaption>
+</figure>
+
+<script>
+  import * as A from 'astronomy-engine';
+  import sky from '../data/sky.json';
+
+  type Star = [number, number, number, number, string?, string?];
+  type Obj = { x: number; y: number; r: number; label: string };
+
+  const D = Math.PI / 180;
+  const root = document.querySelector<HTMLElement>('.sky')!;
+  const L = JSON.parse(root.dataset.labels!);
+  const lat = +root.dataset.lat!, lon = +root.dataset.lon!;
+  const obs = new A.Observer(lat, lon, +root.dataset.h!);
+  const canvas = root.querySelector('canvas')!;
+  const ctx = canvas.getContext('2d')!;
+  const tip = root.querySelector<HTMLElement>('.sky-tip')!;
+  const note = root.querySelector<HTMLElement>('.sky-note')!;
+  const slider = root.querySelector<HTMLInputElement>('#sky-offset')!;
+  const clock = root.querySelector<HTMLOutputElement>('#sky-clock')!;
+  const linesBox = root.querySelector<HTMLInputElement>('#sky-lines')!;
+  const namesBox = root.querySelector<HTMLInputElement>('#sky-names')!;
+  const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const timeFmt = new Intl.DateTimeFormat(L.locale, { weekday: 'short', hour: '2-digit', minute: '2-digit', timeZone: L.tz });
+
+  let size = 0, cx = 0, cy = 0, R = 0;
+  let objects: Obj[] = [];
+  let reveal = reduced ? 1 : 0; // jedyna animacja: gwiazdy pojawiają się od najjaśniejszych
+
+  const css = (name: string) => getComputedStyle(document.documentElement).getPropertyValue(name).trim();
+
+  function resize() {
+    const box = canvas.parentElement!.getBoundingClientRect();
+    size = Math.min(box.width, 720);
+    const dpr = Math.min(devicePixelRatio || 1, 2);
+    canvas.width = size * dpr; canvas.height = size * dpr;
+    canvas.style.width = canvas.style.height = size + 'px';
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    cx = cy = size / 2; R = size / 2 - 22;
+    draw();
+  }
+
+  /** RA/Dec (stopnie) → x, y na mapie albo null pod horyzontem. Wschód po lewej, jak przy patrzeniu w górę. */
+  function project(ra: number, dec: number, lst: number) {
+    const ha = (lst - ra) * D, d = dec * D, p = lat * D;
+    const sinAlt = Math.sin(d) * Math.sin(p) + Math.cos(d) * Math.cos(p) * Math.cos(ha);
+    const alt = Math.asin(sinAlt);
+    if (alt < 0) return null;
+    const az = Math.atan2(-Math.sin(ha) * Math.cos(d), Math.sin(d) * Math.cos(p) - Math.cos(d) * Math.sin(p) * Math.cos(ha));
+    const r = (1 - alt / (Math.PI / 2)) * R; // rzut azymutalny równoodległy
+    return { x: cx - r * Math.sin(az), y: cy - r * Math.cos(az), alt: alt / D };
+  }
+
+  function starColour(bv: number) {
+    if (bv < 0) return '#cfe0ff';
+    if (bv < 0.5) return '#f4f6ff';
+    if (bv < 1) return '#fff1d6';
+    return '#ffd2a1';
+  }
+
+  const date = () => new Date(Date.now() + +slider.value * 60e3);
+
+  function draw() {
+    if (!size) return;
+    const when = date();
+    const t = A.MakeTime(when);
+    const lst = (A.SiderealTime(t) * 15 + lon + 360) % 360;
+    const ink = css('--chart-ink'), muted = css('--chart-muted'), line = css('--chart-line'), gold = css('--chart-gold'), teal = css('--chart-teal');
+    const night = document.documentElement.hasAttribute('data-night');
+
+    const sunEq = A.Equator(A.Body.Sun, t, obs, true, true);
+    const sunAlt = A.Horizon(t, obs, sunEq.ra, sunEq.dec, 'normal').altitude;
+    const daylight = Math.max(0, Math.min(1, (sunAlt + 12) / 12)); // 0 noc … 1 dzień
+
+    ctx.clearRect(0, 0, size, size);
+    // tarcza nieba
+    const g = ctx.createRadialGradient(cx, cy, R * 0.1, cx, cy, R);
+    g.addColorStop(0, css('--sky-deep'));
+    g.addColorStop(1, css('--sky-edge'));
+    ctx.fillStyle = g;
+    ctx.beginPath(); ctx.arc(cx, cy, R, 0, 2 * Math.PI); ctx.fill();
+    if (daylight > 0) {
+      ctx.fillStyle = night ? `rgba(120,10,0,${0.35 * daylight})` : `rgba(90,140,220,${0.45 * daylight})`;
+      ctx.fill();
+    }
+    // okręgi wysokości 30° i 60°, horyzont
+    ctx.strokeStyle = line; ctx.lineWidth = 1;
+    for (const a of [30, 60]) { ctx.beginPath(); ctx.arc(cx, cy, (1 - a / 90) * R, 0, 2 * Math.PI); ctx.setLineDash([2, 5]); ctx.stroke(); }
+    ctx.setLineDash([]);
+    ctx.strokeStyle = css('--muted'); ctx.beginPath(); ctx.arc(cx, cy, R, 0, 2 * Math.PI); ctx.stroke();
+
+    const dim = 1 - 0.85 * daylight;
+    objects = [];
+    // linie gwiazdozbiorów
+    ctx.font = `500 11px ${css('--font-body')}`;
+    ctx.textAlign = 'center';
+    if (linesBox.checked) {
+      ctx.strokeStyle = line; ctx.lineWidth = 1; ctx.globalAlpha = 0.9 * dim * reveal;
+      for (const c of sky.lines) {
+        for (const seg of c.l) {
+          ctx.beginPath(); let pen = false;
+          for (const [ra, dec] of seg) {
+            const p = project(ra, dec, lst);
+            if (!p) { pen = false; continue; }
+            pen ? ctx.lineTo(p.x, p.y) : ctx.moveTo(p.x, p.y); pen = true;
+          }
+          ctx.stroke();
+        }
+      }
+      if (namesBox.checked) {
+        ctx.fillStyle = muted;
+        for (const c of sky.lines) {
+          const p = project(c.c[0], c.c[1], lst);
+          if (p && p.alt > 8) ctx.fillText(c.n, p.x, p.y);
+        }
+      }
+      ctx.globalAlpha = 1;
+    }
+    // gwiazdy (od najjaśniejszych)
+    const stars = sky.stars as Star[];
+    const shown = Math.ceil(stars.length * reveal);
+    for (let i = 0; i < shown; i++) {
+      const [ra, dec, mag, bv, name, con] = stars[i];
+      const p = project(ra, dec, lst);
+      if (!p) continue;
+      const limit = 5 - 4.5 * daylight; // w dzień i o zmierzchu znikają słabsze gwiazdy
+      if (mag > limit) continue;
+      const r = Math.max(0.5, 3.4 - mag * 0.6) * (size / 640 + 0.35);
+      ctx.globalAlpha = Math.min(1, (limit - mag + 0.6) / 1.5) * Math.max(dim, 0.35);
+      ctx.fillStyle = night ? ink : starColour(bv);
+      ctx.beginPath(); ctx.arc(p.x, p.y, r, 0, 2 * Math.PI); ctx.fill();
+      if (name) {
+        objects.push({ x: p.x, y: p.y, r: r + 8, label: `${name} · ${con} · ${mag.toFixed(1).replace('.', L.locale === 'pl-PL' ? ',' : '.')} mag · ${L.alt} ${Math.round(p.alt)}°` });
+        if (namesBox.checked && mag < 1.6) { ctx.globalAlpha = 0.85 * dim; ctx.fillStyle = ink; ctx.textAlign = 'left'; ctx.fillText(name, p.x + r + 4, p.y + 4); ctx.textAlign = 'center'; }
+      }
+    }
+    ctx.globalAlpha = 1;
+    // Księżyc i planety
+    for (const b of ['Moon', 'Mercury', 'Venus', 'Mars', 'Jupiter', 'Saturn'] as const) {
+      const eq = A.Equator(A.Body[b], t, obs, true, true);
+      const p = project(eq.ra * 15, eq.dec, lst);
+      if (!p) continue;
+      const mag = A.Illumination(A.Body[b], t).mag;
+      const isMoon = b === 'Moon';
+      const r = isMoon ? 8 : 4.5;
+      ctx.fillStyle = isMoon ? ink : gold;
+      ctx.beginPath(); ctx.arc(p.x, p.y, r, 0, 2 * Math.PI); ctx.fill();
+      if (!isMoon) { ctx.strokeStyle = teal; ctx.lineWidth = 1.25; ctx.beginPath(); ctx.arc(p.x, p.y, r + 3, 0, 2 * Math.PI); ctx.stroke(); }
+      const name = L.planets[b];
+      if (namesBox.checked) { ctx.fillStyle = gold; ctx.font = `700 12px ${css('--font-body')}`; ctx.textAlign = 'left'; ctx.fillText(name, p.x + r + 6, p.y - 6); ctx.font = `500 11px ${css('--font-body')}`; ctx.textAlign = 'center'; }
+      objects.push({ x: p.x, y: p.y, r: r + 10, label: `${name} · ${mag.toFixed(1)} mag · ${L.alt} ${Math.round(p.alt)}°` });
+    }
+    // kierunki świata (wschód po lewej)
+    ctx.fillStyle = css('--ink'); ctx.font = `700 13px ${css('--font-display')}`;
+    ctx.fillText('N', cx, cy - R - 7);
+    ctx.fillText('S', cx, cy + R + 17);
+    ctx.fillText('E', cx - R - 11, cy + 5);
+    ctx.fillText('W', cx + R + 11, cy + 5);
+
+    clock.textContent = timeFmt.format(when);
+    note.hidden = sunAlt < -6;
+    note.textContent = sunAlt > 0 ? L.day : L.twilight;
+  }
+
+  function pick(ev: PointerEvent) {
+    const b = canvas.getBoundingClientRect();
+    const x = ev.clientX - b.left, y = ev.clientY - b.top;
+    let best: Obj | null = null, bd = Infinity;
+    for (const o of objects) { const d = Math.hypot(o.x - x, o.y - y); if (d < o.r && d < bd) { best = o; bd = d; } }
+    if (!best) { tip.hidden = true; canvas.style.cursor = ''; return; }
+    canvas.style.cursor = 'pointer';
+    tip.textContent = best.label;
+    tip.style.left = Math.min(best.x, size - 160) + 'px';
+    tip.style.top = best.y + 14 + 'px';
+    tip.hidden = false;
+  }
+
+  canvas.addEventListener('pointermove', pick);
+  canvas.addEventListener('pointerdown', pick);
+  canvas.addEventListener('pointerleave', () => (tip.hidden = true));
+  slider.addEventListener('input', draw);
+  linesBox.addEventListener('change', draw);
+  namesBox.addEventListener('change', draw);
+  root.querySelector('[data-reset]')!.addEventListener('click', () => { slider.value = '0'; draw(); });
+  new ResizeObserver(resize).observe(canvas.parentElement!);
+  new MutationObserver(draw).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme', 'data-night'] });
+  setInterval(() => { if (!document.hidden) draw(); }, 60e3);
+
+  if (!reduced) {
+    const t0 = performance.now();
+    const step = (now: number) => { reveal = Math.min(1, (now - t0) / 1400); draw(); if (reveal < 1) requestAnimationFrame(step); };
+    requestAnimationFrame(step);
+  }
+</script>
+
+<style>
+  .sky { margin: 0; display: grid; gap: 14px; justify-items: center; min-width: 0; }
+  .sky-stage { position: relative; width: 100%; max-width: 720px; aspect-ratio: 1; display: grid; place-items: center; }
+  canvas { display: block; touch-action: manipulation; max-width: 100%; }
+  .sky-tip {
+    position: absolute; margin: 0; padding: 6px 10px; background: var(--surface); color: var(--ink);
+    border: 1px solid var(--line); border-radius: 6px; font-size: var(--step--1); pointer-events: none; white-space: nowrap;
+  }
+  .sky-note {
+    position: absolute; left: 50%; bottom: 12%; transform: translateX(-50%); margin: 0; max-width: 80%; text-align: center;
+    font-size: var(--step--1); color: var(--ink); background: color-mix(in oklab, var(--surface) 85%, transparent); padding: 6px 12px; border-radius: 6px;
+  }
+  .sky-controls { width: 100%; max-width: 560px; display: grid; gap: 10px; font-size: var(--step--1); color: var(--muted); }
+  .sky-time { display: grid; grid-template-columns: auto 1fr auto; gap: 12px; align-items: center; }
+  .sky-time label { color: var(--ink); white-space: nowrap; }
+  output { font-variant-numeric: tabular-nums; color: var(--gold); font-weight: 700; }
+  input[type='range'] { width: 100%; accent-color: var(--gold); min-width: 0; }
+  .sky-reset { font: inherit; color: var(--ink); background: transparent; border: 1px solid var(--line); border-radius: 999px; padding: 4px 12px; cursor: pointer; }
+  .sky-reset:hover { border-color: var(--gold); }
+  .sky-toggles { display: flex; flex-wrap: wrap; gap: 6px 18px; }
+  .sky-toggles input { accent-color: var(--gold); }
+  .sky-hint { margin: 0; }
+  @media (max-width: 480px) { .sky-time { grid-template-columns: 1fr auto; } .sky-time input { grid-column: 1 / -1; grid-row: 2; } }
+</style>

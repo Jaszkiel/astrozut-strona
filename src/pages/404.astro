@@ -1,0 +1,13 @@
+---
+import Base from '../layouts/Base.astro';
+import { t as tr } from '../i18n/ui';
+const t = tr('pl');
+---
+<Base lang="pl" title={t('notfound.title')} altHref="/en/">
+  <div class="wrap nf">
+    <h1>{t('notfound.title')}</h1>
+    <p class="muted">{t('notfound.text')}</p>
+    <p><a class="btn btn-primary" href="/pl/">{t('nav.home')}</a> <a class="btn btn-ghost" href="/pl/blog/">{t('nav.blog')}</a></p>
+  </div>
+</Base>
+<style>.nf { display: grid; gap: 18px; padding-block: 80px; }</style>

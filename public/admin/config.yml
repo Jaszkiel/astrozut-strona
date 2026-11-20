@@ -1,0 +1,121 @@
+# Konfiguracja panelu redakcyjnego (Sveltia CMS, zgodna z formatem Decap CMS).
+# Panel zapisuje zwykłe pliki Markdown w repozytorium — te same, które czyta strona.
+# Przed uruchomieniem: uzupełnić repo i (dla GitHuba) adres pośrednika logowania.
+backend:
+  name: github            # lub: gitlab
+  repo: ORGANIZACJA/strona-kola
+  branch: main
+  # base_url: https://auth.example.edu.pl   # pośrednik OAuth dla GitHuba (sveltia-cms-auth)
+
+publish_mode: editorial_workflow   # szkic → do przeglądu → publikacja (pull request)
+media_folder: ''                  # obrazy zapisywane obok wpisu
+public_folder: ''
+site_url: https://astro.example.edu.pl
+locale: pl
+
+i18n:
+  structure: multiple_files       # <slug>/index.pl.md i <slug>/index.en.md
+  locales: [pl, en]
+  default_locale: pl
+
+collections:
+  - name: posts
+    label: Wpisy i artykuły
+    label_singular: Wpis
+    folder: src/content/posts
+    path: '{{slug}}/index'
+    media_folder: ''
+    public_folder: ''
+    create: true
+    i18n: true
+    extension: md
+    format: frontmatter
+    sortable_fields: [date, title]
+    fields:
+      - { name: title, label: Tytuł, widget: string, i18n: true }
+      - { name: description, label: Krótki opis (1–2 zdania), widget: text, i18n: true }
+      - { name: date, label: Data, widget: datetime, time_format: false, format: YYYY-MM-DD, i18n: duplicate }
+      - { name: author, label: Autor, widget: string, i18n: true }
+      - name: kind
+        label: Rodzaj
+        widget: select
+        i18n: duplicate
+        options: [{ label: Aktualność, value: news }, { label: Artykuł, value: article }, { label: Relacja, value: report }]
+      - { name: tags, label: Tagi, widget: list, required: false, i18n: true }
+      - { name: cover, label: Zdjęcie główne, widget: image, required: false, i18n: duplicate }
+      - { name: coverAlt, label: Opis zdjęcia (dla niewidomych), widget: string, required: false, i18n: true }
+      - { name: draft, label: Szkic (niewidoczny na stronie), widget: boolean, default: false, i18n: duplicate }
+      - name: body
+        label: Treść
+        widget: markdown
+        i18n: true
+        hint: 'Wzory jak w LaTeX: $E = mc^2$ w tekście, $$ ... $$ w osobnej linii.'
+
+  - name: events
+    label: Wydarzenia
+    label_singular: Wydarzenie
+    folder: src/content/events
+    path: '{{slug}}/index'
+    slug: '{{year}}-{{month}}-{{day}}-{{slug}}'
+    create: true
+    i18n: true
+    fields:
+      - { name: title, label: Tytuł, widget: string, i18n: true }
+      - { name: description, label: Krótki opis, widget: text, i18n: true }
+      - name: kind
+        label: Rodzaj
+        widget: select
+        i18n: duplicate
+        options: [{ label: Obserwacje, value: observation }, { label: Wykład, value: lecture }, { label: Warsztaty, value: workshop }, { label: Spotkanie, value: meeting }]
+      - { name: start, label: Początek, widget: datetime, i18n: duplicate }
+      - { name: end, label: Koniec, widget: datetime, required: false, i18n: duplicate }
+      - { name: place, label: Miejsce, widget: string, i18n: true }
+      - { name: signup, label: Link do zapisów, widget: string, required: false, i18n: duplicate }
+      - { name: weatherDependent, label: Zależy od pogody, widget: boolean, default: false, i18n: duplicate }
+      - { name: body, label: Szczegóły, widget: markdown, i18n: true }
+
+  - name: projects
+    label: Projekty
+    label_singular: Projekt
+    folder: src/content/projects
+    path: '{{slug}}/index'
+    create: true
+    i18n: true
+    fields:
+      - { name: title, label: Nazwa, widget: string, i18n: true }
+      - { name: summary, label: Opis na kartę, widget: text, i18n: true }
+      - name: status
+        label: Status
+        widget: select
+        i18n: duplicate
+        options: [{ label: Działa, value: active }, { label: W budowie, value: building }, { label: Planowany, value: planned }, { label: Zakończony, value: done }]
+      - { name: tags, label: Tagi, widget: list, required: false, i18n: duplicate }
+      - { name: lead, label: Kto prowadzi, widget: string, required: false, i18n: true }
+      - { name: cover, label: Zdjęcie, widget: image, required: false, i18n: duplicate }
+      - { name: order, label: Kolejność na liście, widget: number, default: 10, i18n: duplicate }
+      - { name: body, label: Opis, widget: markdown, i18n: true }
+
+  - name: photos
+    label: Astrofotografia
+    label_singular: Zdjęcie
+    folder: src/content/photos
+    path: '{{slug}}/index'
+    create: true
+    fields:
+      - name: title
+        label: Tytuł
+        widget: object
+        fields: [{ name: pl, label: Po polsku, widget: string }, { name: en, label: Po angielsku, widget: string, required: false }]
+      - { name: object, label: Obiekt (np. M42), widget: string }
+      - { name: image, label: Plik zdjęcia, widget: image }
+      - name: alt
+        label: Opis zdjęcia (dla niewidomych)
+        widget: object
+        fields: [{ name: pl, label: Po polsku, widget: string }, { name: en, label: Po angielsku, widget: string, required: false }]
+      - { name: author, label: Autor, widget: string }
+      - { name: date, label: Data sesji, widget: datetime, time_format: false, format: YYYY-MM-DD }
+      - { name: optics, label: Optyka, widget: string, required: false }
+      - { name: camera, label: Kamera, widget: string, required: false }
+      - { name: exposure, label: Ekspozycja (np. 96 × 60 s), widget: string, required: false }
+      - { name: place, label: Miejsce, widget: string, required: false }
+      - { name: sample, label: Grafika przykładowa, widget: boolean, default: false }

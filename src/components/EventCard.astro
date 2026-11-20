@@ -1,0 +1,38 @@
+---
+import type { Lang } from '../site.config';
+import { t as tr } from '../i18n/ui';
+import { fmtTime, fmtWeekday, fmtMonthShort, dayOfMonth, url } from '../lib/format';
+import type { Item } from '../lib/content';
+
+interface Props { lang: Lang; event: Item<'events'>; countdown?: boolean }
+const { lang, event, countdown = false } = Astro.props;
+const t = tr(lang);
+const d = event.data;
+const href = url(lang, 'events', event.slug);
+---
+<article class="event" data-start={d.start.toISOString()} data-end={(d.end ?? d.start).toISOString()}>
+  <div class="when" aria-hidden="true">
+    <span class="wd">{fmtWeekday(d.start, lang)}</span>
+    <span class="day">{dayOfMonth(d.start)}</span>
+    <span class="mo">{fmtMonthShort(d.start, lang)}</span>
+  </div>
+  <div class="what">
+    <p class="meta"><span class="chip">{t(`kind.${d.kind}`)}</span>{d.weatherDependent && <span class="chip">{t('events.weather')}</span>}{event.fallback && <span class="chip">{t('blog.only')}</span>}</p>
+    <h3><a href={href}>{d.title}</a></h3>
+    <p class="muted tnum">{fmtWeekday(d.start, lang)}, {fmtTime(d.start, lang)}{d.end && `–${fmtTime(d.end, lang)}`} · {d.place}</p>
+    {countdown && <p class="countdown" data-countdown data-label-in={t('events.in')} data-label-now={t('events.now')}></p>}
+  </div>
+</article>
+<style>
+  .event { display: grid; grid-template-columns: 72px minmax(0, 1fr); gap: 16px; padding: 18px; border: 1px solid var(--line); border-radius: var(--radius); background: var(--surface); height: 100%; position: relative; }
+  .event:hover { border-color: var(--gold); }
+  .when { display: grid; justify-items: center; align-content: start; line-height: 1; padding-top: 2px; }
+  .wd, .mo { font-size: 0.8rem; color: var(--muted); }
+  .day { font: 800 1.9rem/1 var(--font-display); color: var(--gold); margin-block: 4px; font-variant-numeric: tabular-nums; }
+  .what { display: grid; gap: 8px; align-content: start; min-width: 0; }
+  .meta { display: flex; flex-wrap: wrap; gap: 6px; }
+  h3 a { text-decoration: none; }
+  h3 a::after { content: ''; position: absolute; inset: 0; border-radius: var(--radius); }
+  .countdown { font-weight: 700; color: var(--teal); font-variant-numeric: tabular-nums; }
+  .countdown:empty { display: none; }
+</style>
