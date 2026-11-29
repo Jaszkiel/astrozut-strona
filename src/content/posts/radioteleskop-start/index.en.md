@@ -29,6 +29,8 @@ $$
 
 so a shift of $4.74 \unit{kHz}$ corresponds to about $1 \kms$. By measuring spectra along the plane of the Galaxy we can plot its rotation curve.
 
+![Spectrum plot with a clear hydrogen-line peak](./widmo.jpg "This is what our first spectrum should look like: the hydrogen-line peak shifted by the Doppler effect (sample image).")
+
 ## Hardware plan
 
 | Part | Choice | Status |

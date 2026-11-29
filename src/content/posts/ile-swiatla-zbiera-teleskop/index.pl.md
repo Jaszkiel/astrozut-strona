@@ -5,6 +5,9 @@ date: 2026-09-30
 author: Sekcja Obserwacyjna
 kind: article
 tags: [poradnik, sprzęt]
+files:
+  - title: Ściągawka — parametry teleskopu
+    file: /pliki/2026/sciagawka-teleskop.pdf
 ---
 
 Pytanie, które słyszymy na każdym pokazie: „ile to powiększa?”. Odpowiedź brzmi: to najmniej ważny parametr teleskopu. Liczy się średnica obiektywu $D$.
@@ -45,5 +48,7 @@ $$
 a sensowne maksimum to mniej więcej $2\times$ średnica w milimetrach. Wyższe powiększenie daje większy, ale nie ostrzejszy obraz, a w praktyce ogranicza je też niespokojne powietrze.
 
 > Wniosek na zakupy: najpierw średnica i stabilny montaż, potem okulary.
+
+Wszystkie wzory z tego artykułu zebraliśmy na jednej stronie: [pobierz ściągawkę (PDF)](/pliki/2026/sciagawka-teleskop.pdf).
 
 [^1]: To wzór orientacyjny. Wynik zależy od jasności nieba, doświadczenia obserwatora i jakości optyki.

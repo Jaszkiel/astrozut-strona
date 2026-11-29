@@ -17,3 +17,6 @@ export const isoDate = (d: Date) => d.toISOString();
 
 /** Adres w obrębie strony: url('pl', 'blog', slug) → "/pl/blog/slug/" */
 export const url = (...parts: string[]) => '/' + parts.filter(Boolean).join('/') + '/';
+
+/** Adres pozycji menu: zewnętrzny zostaje bez zmian, wewnętrzny dostaje prefiks języka. */
+export const menuHref = (lang: string, href: string) => (/^https?:\/\//.test(href) ? href : url(lang, href));

@@ -9,7 +9,7 @@ import Gallery from '../../components/Gallery.astro';
 import PostList from '../../components/PostList.astro';
 import { getCollection } from 'astro:content';
 import { getLocalised, byDateDesc } from '../../lib/content';
-import { site, langs, type Lang } from '../../site.config';
+import { site, langs, homeSections, type Lang } from '../../site.config';
 import { t as tr } from '../../i18n/ui';
 import { url, fmtWeekday, fmtTime } from '../../lib/format';
 
@@ -24,19 +24,7 @@ const projects = (await getLocalised('projects', lang)).sort((a, b) => a.data.or
 const posts = (await getLocalised('posts', lang)).sort(byDateDesc).slice(0, 3);
 const photos = (await getCollection('photos')).sort((a, b) => b.data.date.valueOf() - a.data.date.valueOf());
 const next = events[0];
-const sections = lang === 'pl'
-  ? [
-      ['Obserwacje', 'Pokazy nieba, noce meteorów i wyjazdy pod ciemne niebo. Teleskopy od 80 do 200 mm.'],
-      ['Astrofotografia', 'Od zdjęć telefonem po kamery astronomiczne i obróbkę stacków.'],
-      ['Radioastronomia', 'Budujemy radioteleskop na linię wodoru i piszemy do niego oprogramowanie.'],
-      ['Popularyzacja', 'Wykłady, pokazy w szkołach i artykuły na tej stronie.'],
-    ]
-  : [
-      ['Observing', 'Public viewings, meteor nights and trips to dark skies. Telescopes from 80 to 200 mm.'],
-      ['Astrophotography', 'From phone shots to astronomy cameras and stack processing.'],
-      ['Radio astronomy', 'We are building a hydrogen-line radio telescope and writing its software.'],
-      ['Outreach', 'Lectures, school visits and articles on this site.'],
-    ];
+const sections = homeSections[lang];
 ---
 <Base lang={lang}>
   <section class="hero wrap">

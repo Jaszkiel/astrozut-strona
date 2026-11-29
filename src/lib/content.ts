@@ -1,7 +1,7 @@
 import { getCollection, type CollectionEntry } from 'astro:content';
 import type { Lang } from '../site.config';
 
-type Localised = 'posts' | 'events' | 'projects';
+type Localised = 'posts' | 'events' | 'projects' | 'pages';
 
 /** "radioteleskop-start/index.pl" → { slug: "radioteleskop-start", lang: "pl" } */
 export function parseId(id: string) {

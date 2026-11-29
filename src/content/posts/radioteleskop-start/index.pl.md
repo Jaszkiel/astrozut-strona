@@ -29,6 +29,8 @@ $$
 
 czyli przesunięcie o $4{,}74 \unit{kHz}$ odpowiada prędkości około $1 \kms$. Mierząc widmo w różnych kierunkach płaszczyzny Galaktyki, możemy narysować jej krzywą rotacji.
 
+![Wykres widma z wyraźnym pikiem linii wodoru](./widmo.jpg "Tak ma wyglądać nasze pierwsze widmo: pik linii wodoru przesunięty efektem Dopplera (grafika przykładowa).")
+
 ## Plan sprzętowy
 
 | Element | Wybór | Status |

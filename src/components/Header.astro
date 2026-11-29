@@ -1,19 +1,12 @@
 ---
-import { site, type Lang } from '../site.config';
+import { site, menu, type Lang } from '../site.config';
 import { t as tr } from '../i18n/ui';
-import { url } from '../lib/format';
+import { url, menuHref } from '../lib/format';
 import Logo from './Logo.astro';
 
 interface Props { lang: Lang; altHref: string }
 const { lang, altHref } = Astro.props;
 const t = tr(lang);
-const nav = [
-  ['blog', t('nav.blog')],
-  ['events', t('nav.events')],
-  ['projects', t('nav.projects')],
-  ['gallery', t('nav.gallery')],
-  ['about', t('nav.about')],
-] as const;
 const path = Astro.url.pathname;
 const other = lang === 'pl' ? 'en' : 'pl';
 ---
@@ -28,9 +21,9 @@ const other = lang === 'pl' ? 'en' : 'pl';
       <summary><span>{t('nav.menu')}</span></summary>
       <nav aria-label={t('nav.menu')}>
         <ul>
-          {nav.map(([slug, label]) => {
-            const href = url(lang, slug);
-            return <li><a href={href} aria-current={path.startsWith(href) ? 'page' : undefined}>{label}</a></li>;
+          {menu.map((item) => {
+            const href = menuHref(lang, item.href);
+            return <li><a href={href} aria-current={path.startsWith(href) ? 'page' : undefined}>{item.label[lang]}</a></li>;
           })}
         </ul>
         <div class="tools">

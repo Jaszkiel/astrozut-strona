@@ -24,5 +24,8 @@
   },
   "devDependencies": {
     "d3-celestial": "0.7.35"
+  },
+  "engines": {
+    "node": ">=22.12.0"
   }
 }

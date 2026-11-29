@@ -1,7 +1,7 @@
 ---
-import { site, type Lang } from '../site.config';
+import { site, footerMenu, type Lang } from '../site.config';
 import { t as tr } from '../i18n/ui';
-import { url } from '../lib/format';
+import { url, menuHref } from '../lib/format';
 import Logo from './Logo.astro';
 interface Props { lang: Lang }
 const { lang } = Astro.props;
@@ -23,7 +23,12 @@ const t = tr(lang);
       <ul>
         {site.social.map((s) => <li><a href={s.url} rel="me noopener">{s.label}</a></li>)}
         <li><a href={url(lang, 'rss.xml').slice(0, -1)}>{t('footer.rss')}</a></li>
-        <li><a href={url(lang, 'links')}>{t('footer.links')}</a></li>
+      </ul>
+    </div>
+    <div>
+      <h2 class="h">{t('footer.onsite')}</h2>
+      <ul>
+        {footerMenu.map((item) => <li><a href={menuHref(lang, item.href)}>{item.label[lang]}</a></li>)}
       </ul>
     </div>
   </div>

@@ -11,6 +11,16 @@ const loader = (dir: string) =>
     generateId: ({ entry }) => entry.replace(/\.mdx?$/, ''),
   });
 
+// Pliki do pobrania (np. PDF). Same pliki leżą w public/pliki/, tutaj tylko odnośnik.
+const files = z
+  .array(
+    z.object({
+      title: z.string(),
+      file: z.string().regex(/^\/pliki\//, 'Ścieżka pliku musi zaczynać się od /pliki/ (plik leży w public/pliki/)'),
+    }),
+  )
+  .default([]);
+
 const posts = defineCollection({
   loader: loader('posts'),
   schema: ({ image }) =>
@@ -24,6 +34,7 @@ const posts = defineCollection({
       cover: image().optional(),
       coverAlt: z.string().optional(),
       draft: z.boolean().default(false),
+      files,
     }),
 });
 
@@ -38,6 +49,7 @@ const events = defineCollection({
     place: z.string(),
     signup: z.string().url().optional(),
     weatherDependent: z.boolean().default(false),
+    files,
   }),
 });
 
@@ -53,6 +65,20 @@ const projects = defineCollection({
       coverAlt: z.string().optional(),
       lead: z.string().optional(),
       order: z.number().default(10),
+      files,
+    }),
+});
+
+// Zwykłe podstrony (O nas, Sprzęt…). Nazwa katalogu = adres: pages/sprzet/ → /pl/sprzet/.
+const pages = defineCollection({
+  loader: loader('pages'),
+  schema: ({ image }) =>
+    z.object({
+      title: z.string(),
+      description: z.string(),
+      cover: image().optional(),
+      coverAlt: z.string().optional(),
+      files,
     }),
 });
 
@@ -75,4 +101,4 @@ const photos = defineCollection({
     }),
 });
 
-export const collections = { posts, events, projects, photos };
+export const collections = { posts, events, projects, photos, pages };

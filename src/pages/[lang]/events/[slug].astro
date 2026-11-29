@@ -1,6 +1,7 @@
 ---
 import { render } from 'astro:content';
 import Base from '../../../layouts/Base.astro';
+import Downloads from '../../../components/Downloads.astro';
 import Countdown from '../../../components/Countdown.astro';
 import { getLocalised } from '../../../lib/content';
 import { langs, type Lang } from '../../../site.config';
@@ -33,6 +34,7 @@ const d = event.data;
       <a class="btn btn-ghost" href={`/${lang}/events/${event.slug}.ics`}>{t('events.ics')}</a>
     </div>
     <div class="prose"><Content /></div>
+    <Downloads lang={lang} files={d.files} />
   </article>
   <Countdown />
 </Base>

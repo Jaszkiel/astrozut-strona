@@ -7,7 +7,10 @@ backend:
   branch: main
   # base_url: https://auth.example.edu.pl   # pośrednik OAuth dla GitHuba (sveltia-cms-auth)
 
-publish_mode: editorial_workflow   # szkic → do przeglądu → publikacja (pull request)
+# Sveltia CMS zapisuje zmiany od razu jako commit w gałęzi `branch` (wyżej).
+# Przegląd przed publikacją: ustaw `branch: redakcja` i scalaj tę gałąź do main przez pull request.
+# (Tryb „editorial_workflow” z Decap CMS nie był obsługiwany przez Sveltia CMS w chwili pisania;
+#  sprawdź w dokumentacji Sveltia, czy jest już dostępny, zanim go włączysz.)
 media_folder: ''                  # obrazy zapisywane obok wpisu
 public_folder: ''
 site_url: https://astro.example.edu.pl
@@ -45,6 +48,14 @@ collections:
       - { name: cover, label: Zdjęcie główne, widget: image, required: false, i18n: duplicate }
       - { name: coverAlt, label: Opis zdjęcia (dla niewidomych), widget: string, required: false, i18n: true }
       - { name: draft, label: Szkic (niewidoczny na stronie), widget: boolean, default: false, i18n: duplicate }
+      - name: files
+        label: Pliki do pobrania (PDF itp.)
+        widget: list
+        required: false
+        i18n: duplicate
+        fields:
+          - { name: title, label: Nazwa widoczna na stronie, widget: string }
+          - { name: file, label: Plik, widget: file, media_folder: /public/pliki, public_folder: /pliki }
       - name: body
         label: Treść
         widget: markdown
@@ -72,6 +83,14 @@ collections:
       - { name: place, label: Miejsce, widget: string, i18n: true }
       - { name: signup, label: Link do zapisów, widget: string, required: false, i18n: duplicate }
       - { name: weatherDependent, label: Zależy od pogody, widget: boolean, default: false, i18n: duplicate }
+      - name: files
+        label: Pliki do pobrania (PDF itp.)
+        widget: list
+        required: false
+        i18n: duplicate
+        fields:
+          - { name: title, label: Nazwa widoczna na stronie, widget: string }
+          - { name: file, label: Plik, widget: file, media_folder: /public/pliki, public_folder: /pliki }
       - { name: body, label: Szczegóły, widget: markdown, i18n: true }
 
   - name: projects
@@ -93,7 +112,38 @@ collections:
       - { name: lead, label: Kto prowadzi, widget: string, required: false, i18n: true }
       - { name: cover, label: Zdjęcie, widget: image, required: false, i18n: duplicate }
       - { name: order, label: Kolejność na liście, widget: number, default: 10, i18n: duplicate }
+      - name: files
+        label: Pliki do pobrania (PDF itp.)
+        widget: list
+        required: false
+        i18n: duplicate
+        fields:
+          - { name: title, label: Nazwa widoczna na stronie, widget: string }
+          - { name: file, label: Plik, widget: file, media_folder: /public/pliki, public_folder: /pliki }
       - { name: body, label: Opis, widget: markdown, i18n: true }
+
+  - name: pages
+    label: Podstrony
+    label_singular: Podstrona
+    folder: src/content/pages
+    path: '{{slug}}/index'
+    create: true
+    i18n: true
+    hint: 'Nazwa katalogu podstrony staje się jej adresem. Żeby podstrona była w menu, dopisz ją w src/site.config.ts.'
+    fields:
+      - { name: title, label: Tytuł, widget: string, i18n: true }
+      - { name: description, label: Opis pod tytułem, widget: text, i18n: true }
+      - { name: cover, label: Zdjęcie główne, widget: image, required: false, i18n: duplicate }
+      - { name: coverAlt, label: Opis zdjęcia (dla niewidomych), widget: string, required: false, i18n: true }
+      - name: files
+        label: Pliki do pobrania (PDF itp.)
+        widget: list
+        required: false
+        i18n: duplicate
+        fields:
+          - { name: title, label: Nazwa widoczna na stronie, widget: string }
+          - { name: file, label: Plik, widget: file, media_folder: /public/pliki, public_folder: /pliki }
+      - { name: body, label: Treść, widget: markdown, i18n: true }
 
   - name: photos
     label: Astrofotografia

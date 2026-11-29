@@ -1,0 +1,16 @@
+# Raz w miesiącu proponuje aktualizacje bibliotek jako pull requesty (zgrupowane w jeden).
+# Automat build.yml sprawdzi, czy strona się buduje. Opis: docs/utrzymanie.md.
+version: 2
+updates:
+  - package-ecosystem: npm
+    directory: /
+    schedule:
+      interval: monthly
+    groups:
+      biblioteki:
+        patterns: ['*']
+        update-types: [minor, patch]
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: monthly

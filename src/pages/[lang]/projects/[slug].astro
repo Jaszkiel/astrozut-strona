@@ -2,6 +2,7 @@
 import { Image } from 'astro:assets';
 import { render } from 'astro:content';
 import Base from '../../../layouts/Base.astro';
+import Downloads from '../../../components/Downloads.astro';
 import { getLocalised } from '../../../lib/content';
 import { langs, type Lang } from '../../../site.config';
 import { t as tr } from '../../../i18n/ui';
@@ -26,6 +27,7 @@ const d = project.data;
     {d.lead && <p class="muted">{t('projects.lead')}: <strong>{d.lead}</strong></p>}
     {d.cover && <Image src={d.cover} alt={d.coverAlt ?? ''} widths={[800, 1400]} sizes="(min-width: 1100px) 1100px, 100vw" class="cover" />}
     <div class="prose"><Content /></div>
+    <Downloads lang={lang} files={d.files} />
   </article>
 </Base>
 <style>

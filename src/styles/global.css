@@ -110,7 +110,7 @@ p { margin: 0; }
 .visually-hidden { position: absolute !important; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 
 /* Treść wpisów (Markdown/MDX) */
-.prose { max-width: var(--measure); font-size: 1.125rem; line-height: 1.7; }
+.prose { min-width: 0; max-width: var(--measure); font-size: 1.125rem; line-height: 1.7; }
 .prose > * + * { margin-top: 1.1em; }
 .prose h2 { font-size: var(--step-2); margin-top: 1.8em; }
 .prose h3 { margin-top: 1.5em; }
@@ -121,7 +121,8 @@ p { margin: 0; }
 .prose code { font-size: 0.92em; background: var(--surface-2); padding: 0.1em 0.35em; border-radius: 4px; }
 .prose pre { overflow-x: auto; padding: 16px; background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); }
 .prose pre code { background: none; padding: 0; }
-.prose table { width: 100%; border-collapse: collapse; font-size: 1rem; font-variant-numeric: tabular-nums; }
+/* Tabela szersza niż ekran przewija się w poziomie zamiast rozpychać stronę. */
+.prose table { display: block; max-width: 100%; overflow-x: auto; border-collapse: collapse; font-size: 1rem; font-variant-numeric: tabular-nums; }
 .prose .table-wrap, .prose .katex-display { overflow-x: auto; overflow-y: hidden; }
 .prose th, .prose td { text-align: left; padding: 8px 10px; border-bottom: 1px solid var(--line); }
 .prose th { color: var(--muted); font-weight: 700; }

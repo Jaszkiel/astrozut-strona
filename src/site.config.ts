@@ -20,5 +20,42 @@ export const site = {
   ],
   joinUrl: 'https://forms.example.edu.pl/rekrutacja',
 };
+
+/**
+ * Menu główne (nagłówek). Kolejność na liście = kolejność na stronie.
+ * href: adres bez języka, np. 'blog' → /pl/blog/ i /en/blog/,
+ *       albo pełny adres zewnętrzny, np. 'https://...' (otworzy inną stronę).
+ */
+export const menu: MenuItem[] = [
+  { href: 'blog', label: { pl: 'Wpisy', en: 'Posts' } },
+  { href: 'events', label: { pl: 'Wydarzenia', en: 'Events' } },
+  { href: 'projects', label: { pl: 'Projekty', en: 'Projects' } },
+  { href: 'gallery', label: { pl: 'Galeria', en: 'Gallery' } },
+  { href: 'about', label: { pl: 'O nas', en: 'About' } },
+];
+
+/** Dodatkowe linki w stopce (kolumna „Na stronie”). */
+export const footerMenu: MenuItem[] = [
+  { href: 'equipment', label: { pl: 'Sprzęt koła', en: 'Our equipment' } },
+  { href: 'links', label: { pl: 'Wszystkie linki', en: 'All links' } },
+];
+
+/** Sekcja „Czym się zajmujemy” na stronie głównej: [nagłówek, opis]. */
+export const homeSections = {
+  pl: [
+    ['Obserwacje', 'Pokazy nieba, noce meteorów i wyjazdy pod ciemne niebo. Teleskopy od 80 do 200 mm.'],
+    ['Astrofotografia', 'Od zdjęć telefonem po kamery astronomiczne i obróbkę stacków.'],
+    ['Radioastronomia', 'Budujemy radioteleskop na linię wodoru i piszemy do niego oprogramowanie.'],
+    ['Popularyzacja', 'Wykłady, pokazy w szkołach i artykuły na tej stronie.'],
+  ],
+  en: [
+    ['Observing', 'Public viewings, meteor nights and trips to dark skies. Telescopes from 80 to 200 mm.'],
+    ['Astrophotography', 'From phone shots to astronomy cameras and stack processing.'],
+    ['Radio astronomy', 'We are building a hydrogen-line radio telescope and writing its software.'],
+    ['Outreach', 'Lectures, school visits and articles on this site.'],
+  ],
+} satisfies Record<Lang, [string, string][]>;
+
+export type MenuItem = { href: string; label: { pl: string; en: string } };
 export type Lang = 'pl' | 'en';
 export const langs: Lang[] = ['pl', 'en'];
