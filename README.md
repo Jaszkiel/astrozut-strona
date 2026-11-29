@@ -41,3 +41,5 @@ Wersja 0 zawiera dane i grafiki przykładowe. Lista rzeczy do podmiany przed sta
 - Katalog gwiazd i linie gwiazdozbiorów: [d3-celestial](https://github.com/ofrohn/d3-celestial), © Olaf Frohn, BSD-3. Dane w `src/data/sky.json` generuje `npm run data:stars`.
 - Efemerydy: [Astronomy Engine](https://github.com/cosinekitty/astronomy), © Don Cross, MIT.
 - Czcionki: Syne i Atkinson Hyperlegible Next, SIL Open Font License.
+
+Pełne teksty licencji: `public/licencje.txt` (generowany przed każdym budowaniem, link w stopce strony).

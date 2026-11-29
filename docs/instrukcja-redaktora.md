@@ -213,7 +213,7 @@ Przykład obu sposobów: wpis `ile-swiatla-zbiera-teleskop` i podstrona `sprzet`
 
 - Ścieżka zawsze zaczyna się od `/pliki/`.
 - Nazwy plików jak katalogi: małe litery, myślniki, bez spacji i polskich znaków.
-- Prezentacje publikuj jako **PDF** (w PowerPoincie: Plik → Eksportuj → PDF; w LaTeX/Beamer PDF powstaje od razu). Plików `.pptx`/`.docx` nie publikuj — nie każdy je otworzy, a łatwo w nich zostawić ukryte notatki.
+- Prezentacje publikuj jako **PDF** (w PowerPoincie: Plik → Eksportuj → PDF, z zaznaczoną opcją „Znaczniki struktury dokumentu dla ułatwień dostępu”; w LaTeX/Beamer PDF powstaje od razu, a pakiet `tagpdf` dodaje znaczniki). Otagowany PDF da się przeczytać czytnikiem ekranu. Plików `.pptx`/`.docx` nie publikuj — nie każdy je otworzy, a łatwo w nich zostawić ukryte notatki.
 - Pliki powyżej ok. 20 MB (nagrania, surowe dane, duże archiwa) nie powinny trafiać do repozytorium. Wrzuć je do zewnętrznego serwisu (dysk uczelniany, Zenodo dla danych, YouTube dla wideo) i podaj w tekście zwykły link.
 - Sprawdź PDF przed publikacją: czy nie zawiera danych osobowych, notatek prelegenta albo cudzych materiałów bez zgody.
 

@@ -4,8 +4,8 @@ import type { Lang } from '../site.config';
 import { t as tr } from '../i18n/ui';
 import type { Item } from '../lib/content';
 import ProjectCard from './ProjectCard.astro';
-interface Props { lang: Lang; projects: Item<'projects'>[] }
-const { lang, projects } = Astro.props;
+interface Props { lang: Lang; projects: Item<'projects'>[]; level?: 2 | 3 }
+const { lang, projects, level = 3 } = Astro.props;
 const t = tr(lang);
 const tags = [...new Set(projects.flatMap((p) => p.data.tags))].sort((a, b) => a.localeCompare(b, lang));
 ---
@@ -15,7 +15,7 @@ const tags = [...new Set(projects.flatMap((p) => p.data.tags))].sort((a, b) => a
     {tags.map((tag) => <button type="button" aria-pressed="false" data-tag={tag}>#{tag}</button>)}
   </div>
   <div class="grid">
-    {projects.map((p) => <ProjectCard lang={lang} project={p} />)}
+    {projects.map((p) => <ProjectCard lang={lang} project={p} level={level} />)}
   </div>
 </div>
 <script>

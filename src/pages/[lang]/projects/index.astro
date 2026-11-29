@@ -12,5 +12,5 @@ const projects = (await getLocalised('projects', lang)).sort((a, b) => a.data.or
 ---
 <Base lang={lang} title={t('projects.title')}>
   <PageHead title={t('projects.title')} intro={t('projects.intro')} />
-  <div class="wrap"><ProjectGrid lang={lang} projects={projects} /></div>
+  <div class="wrap"><ProjectGrid lang={lang} projects={projects} level={2} /></div>
 </Base>

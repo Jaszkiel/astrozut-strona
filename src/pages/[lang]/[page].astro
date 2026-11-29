@@ -28,7 +28,7 @@ const { Content } = await render(page);
 const d = page.data;
 ---
 <Base lang={lang} title={d.title} description={d.description}>
-  <PageHead title={d.title} intro={d.description}>
+  <PageHead title={d.title} intro={d.description} lang={page.fallback ? 'pl' : undefined}>
     {page.fallback && <p><span class="chip">{t('blog.only')}</span></p>}
   </PageHead>
   <div class="wrap body">

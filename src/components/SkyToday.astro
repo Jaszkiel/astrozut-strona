@@ -20,9 +20,9 @@ const strings = { none: t('today.none'), names: planetNames[lang], locale: t('da
     <dl>
       <div><dt>{t('today.sunset')}</dt><dd data-f="sunset">{tm(s.sunset)}</dd></div>
       <div><dt>{t('today.dark')}</dt><dd data-f="dark">{tm(s.dark)}</dd></div>
-      <div class="moon">
-        <svg viewBox="-22 -22 44 44" width="34" height="34" aria-hidden="true"><circle r="20" class="d" /><path data-f="moonpath" d={moonPath(s.moonFraction, s.moonWaxing)} class="l" /></svg>
-        <div><dt>{t('today.moon')}</dt><dd><span data-f="moonpct">{Math.round(s.moonFraction * 100)}%</span> · {t('today.moonrise')} <span data-f="moonrise">{tm(s.moonrise)}</span></dd></div>
+      <div>
+        <dt>{t('today.moon')}</dt>
+        <dd class="moon"><svg viewBox="-22 -22 44 44" width="24" height="24" aria-hidden="true"><circle r="20" class="d" /><path data-f="moonpath" d={moonPath(s.moonFraction, s.moonWaxing)} class="l" /></svg><span><span data-f="moonpct">{Math.round(s.moonFraction * 100)}%</span> · {t('today.moonrise')} <span data-f="moonrise">{tm(s.moonrise)}</span></span></dd>
       </div>
       <div class="wide"><dt>{t('today.planets')}</dt><dd data-f="planets">{planets}</dd></div>
       <div><dt>{t('today.nextFull')}</dt><dd data-f="full">{fmtDate(s.nextFull, lang)}</dd></div>
@@ -54,7 +54,7 @@ const strings = { none: t('today.none'), names: planetNames[lang], locale: t('da
   dl { margin: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px 28px; }
   dt { font-size: var(--step--1); color: var(--muted); }
   dd { margin: 0; font-weight: 700; font-variant-numeric: tabular-nums; }
-  .moon { display: flex; gap: 10px; align-items: center; }
+  .moon { display: flex; gap: 8px; align-items: center; }
   .wide { grid-column: 1 / -1; }
   .d { fill: var(--sky-edge); stroke: var(--line); }
   .l { fill: var(--ink); }

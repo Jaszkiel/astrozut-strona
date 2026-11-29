@@ -51,17 +51,17 @@
 @media (prefers-color-scheme: light) {
   :root:not([data-theme='dark']) {
     --sky: #eef0f8; --surface: #ffffff; --surface-2: #e3e7f5; --line: #c6cce6; --ink: #151a40; --muted: #4f567f;
-    --gold: #9a6400; --gold-ink: #ffffff; --teal: #0d766d; --sky-deep: #1b2463; --sky-edge: #0e1440; --chart-line: #3a4688; color-scheme: light;
+    --gold: #865600; --gold-ink: #ffffff; --teal: #0b6e66; --sky-deep: #1b2463; --sky-edge: #0e1440; --chart-line: #3a4688; color-scheme: light;
   }
 }
 :root[data-theme='light'] {
   --sky: #eef0f8; --surface: #ffffff; --surface-2: #e3e7f5; --line: #c6cce6; --ink: #151a40; --muted: #4f567f;
-  --gold: #9a6400; --gold-ink: #ffffff; --teal: #0d766d; --sky-deep: #1b2463; --sky-edge: #0e1440; --chart-line: #3a4688; color-scheme: light;
+  --gold: #865600; --gold-ink: #ffffff; --teal: #0b6e66; --sky-deep: #1b2463; --sky-edge: #0e1440; --chart-line: #3a4688; color-scheme: light;
 }
-/* Tryb nocny: tylko czerwień, niska jasność — do czytania przy teleskopie. */
+/* Tryb nocny: tylko czerwień — do czytania przy teleskopie. Kontrast tekstu min. 4,5:1 (WCAG). */
 :root[data-night] {
-  --sky: #0a0202; --surface: #160404; --surface-2: #200606; --line: #4a0d0a; --ink: #e0402c; --muted: #9c2a1c;
-  --gold: #ff5a3c; --gold-ink: #0a0202; --teal: #b8301f; --sky-deep: #140303; --sky-edge: #050101;
+  --sky: #0a0202; --surface: #160404; --surface-2: #1c0505; --line: #4a0d0a; --ink: #f26048; --muted: #de5038;
+  --gold: #ff5a3c; --gold-ink: #0a0202; --teal: #ec5a40; --sky-deep: #140303; --sky-edge: #050101;
   --chart-ink: #e0402c; --chart-muted: #8c2418; --chart-line: #4a0d0a; --chart-gold: #ff5a3c; --chart-teal: #b8301f; color-scheme: dark;
 }
 :root[data-night] img, :root[data-night] picture, :root[data-night] .katex { filter: grayscale(1) brightness(0.55) sepia(1) hue-rotate(-45deg) saturate(6); }
@@ -77,7 +77,7 @@ img { max-width: 100%; height: auto; display: block; }
 a { color: inherit; text-decoration-color: color-mix(in oklab, var(--gold) 70%, transparent); text-underline-offset: 0.2em; }
 a:hover { color: var(--gold); }
 :focus-visible { outline: 2px solid var(--gold); outline-offset: 3px; border-radius: 4px; }
-h1, h2, h3, h4 { overflow-wrap: break-word; font-family: var(--font-display); font-weight: 800; line-height: 1.1; text-wrap: balance; margin: 0; letter-spacing: -0.01em; }
+h1, h2, h3, h4 { overflow-wrap: anywhere; -webkit-hyphens: auto; hyphens: auto; font-family: var(--font-display); font-weight: 800; line-height: 1.1; text-wrap: balance; margin: 0; letter-spacing: -0.01em; }
 h1 { font-size: var(--step-4); }
 h2 { font-size: var(--step-3); }
 h3 { font-size: var(--step-1); font-weight: 600; letter-spacing: 0; }

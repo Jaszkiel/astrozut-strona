@@ -30,7 +30,7 @@ $$
 m_\text{lim} \approx 2{,}7 + 5 \log_{10}\!\left(\frac{D}{1 \unit{mm}}\right).
 $$
 
-| Instrument | $D$ | $m_\text{lim}$ |
+| Instrument | Średnica $D$ | Zasięg $m_\text{lim}$ |
 | --- | --- | --- |
 | Oko | 7 mm | ok. 6,9 |
 | Lornetka 10×50 | 50 mm | ok. 11,2 |

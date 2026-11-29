@@ -12,5 +12,5 @@ const posts = (await getLocalised('posts', lang)).sort(byDateDesc);
 ---
 <Base lang={lang} title={t('blog.title')}>
   <PageHead title={t('blog.title')} intro={t('blog.intro')} />
-  <div class="wrap"><PostList lang={lang} posts={posts} /></div>
+  <div class="wrap"><PostList lang={lang} posts={posts} level={2} /></div>
 </Base>

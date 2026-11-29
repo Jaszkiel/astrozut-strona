@@ -49,6 +49,7 @@ W Windows komendy wpisuj w terminalu VS Code (Terminal → New Terminal) albo w 
 | `npm run build` | Buduje stronę do `dist/` i sprawdza wszystkie treści |
 | `npm run preview` | Uruchamia zbudowaną stronę z `dist/` pod `http://localhost:4321` — tak, jak będzie na serwerze |
 | `npm run data:stars` | Generuje dane gwiazd dla mapy nieba (tylko po zmianie `MAG_LIMIT`) |
+| `npm run licenses` | Odświeża `public/licencje.txt` (robi to też samo `npm run build`) |
 
 ## Praca z repozytorium
 

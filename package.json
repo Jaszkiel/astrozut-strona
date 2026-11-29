@@ -5,9 +5,11 @@
   "private": true,
   "scripts": {
     "dev": "astro dev",
+    "prebuild": "node scripts/build-licenses.mjs",
     "build": "astro build",
     "preview": "astro preview",
-    "data:stars": "node scripts/build-star-data.mjs"
+    "data:stars": "node scripts/build-star-data.mjs",
+    "licenses": "node scripts/build-licenses.mjs"
   },
   "dependencies": {
     "@astrojs/markdown-remark": "7.3.2",

@@ -51,9 +51,11 @@ skn-astro/
 ├── public/                 pliki kopiowane bez zmian na serwer
 │   ├── admin/              panel redakcyjny (Sveltia CMS): index.html i config.yml
 │   ├── pliki/              pliki do pobrania (PDF), w podkatalogach według roku
+│   ├── licencje.txt        licencje bibliotek i danych (generowany przy budowaniu, link w stopce)
 │   └── favicon.svg         ikonka w karcie przeglądarki
 ├── scripts/
-│   └── build-star-data.mjs generuje dane gwiazd dla mapy nieba (src/data/sky.json)
+│   ├── build-star-data.mjs generuje dane gwiazd dla mapy nieba (src/data/sky.json)
+│   └── build-licenses.mjs  zbiera licencje do public/licencje.txt (uruchamiany przed każdym budowaniem)
 └── src/
     ├── site.config.ts      ★ dane koła, menu, linki w stopce, teksty sekcji „Czym się zajmujemy”
     ├── content.config.ts   schematy treści: jakie pola ma wpis, wydarzenie, projekt…
@@ -145,18 +147,18 @@ Komponent to plik `.astro` w `src/components/`. Ma trzy części: między `---` 
 
 | Komponent | Co robi | Parametry | Gdzie użyty | JS w przeglądarce |
 | --- | --- | --- | --- | --- |
-| `Header` | Pasek górny: logo, menu z `site.config.ts`, przełącznik języka, motywu i trybu nocnego. Na telefonie menu rozwijane | `lang`, `altHref` (adres strony w drugim języku) | `Base` | tak: motyw, tryb nocny, menu |
+| `Header` | Pasek górny: logo, menu z `site.config.ts`, przełącznik języka, motywu i trybu nocnego. Poniżej 1100 px menu rozwijane przyciskiem | `lang`, `altHref` (adres strony w drugim języku) | `Base` | tak: motyw, tryb nocny, menu |
 | `Footer` | Stopka: dane koła, e-mail, media, RSS, linki z `footerMenu` | `lang` | `Base` | nie |
 | `Logo` | Znak koła (SVG) | — | `Header`, `Footer`, strona Linki | nie |
-| `PageHead` | Tytuł strony i opis pod nim | `title`, `intro?` + dodatkowa treść w środku | listy, podstrony | nie |
-| `SkyChart` | Mapa nieba nad miejscem z `site.config.ts`, suwak czasu, nazwy po dotknięciu | `lang` | strona główna | tak (dane `src/data/sky.json`, biblioteka astronomy-engine) |
+| `PageHead` | Tytuł strony i opis pod nim | `title`, `intro?`, `lang?` (język tytułu, gdy inny niż strony) + dodatkowa treść w środku | listy, podstrony | nie |
+| `SkyChart` | Mapa nieba nad miejscem z `site.config.ts`, suwak czasu, nazwy po dotknięciu, rozwijana lista obiektów nad horyzontem (tekstowa wersja mapy) | `lang` | strona główna | tak (dane `src/data/sky.json`, biblioteka astronomy-engine) |
 | `SkyToday` | Zachód Słońca, ciemność, faza Księżyca, planety, najbliższa pełnia | `lang` | strona główna | tak (przelicza na bieżący dzień) |
-| `EventCard` | Karta wydarzenia z datą, rodzajem, miejscem | `lang`, `event`, `countdown?` | strona główna, wydarzenia | nie (odliczanie robi `Countdown`) |
+| `EventCard` | Karta wydarzenia z datą, rodzajem, miejscem | `lang`, `event`, `countdown?`, `level?` | strona główna, wydarzenia | nie (odliczanie robi `Countdown`) |
 | `Countdown` | Odlicza czas do wydarzeń oznaczonych `data-countdown` | — | strona główna, wydarzenia | tak |
-| `ProjectGrid` | Siatka projektów z przyciskami filtrowania po tagach | `lang`, `projects` | strona główna, projekty | tak: filtr |
-| `ProjectCard` | Karta projektu ze zdjęciem i statusem | `lang`, `project` | `ProjectGrid` | nie |
+| `ProjectGrid` | Siatka projektów z przyciskami filtrowania po tagach | `lang`, `projects`, `level?` | strona główna, projekty | tak: filtr |
+| `ProjectCard` | Karta projektu ze zdjęciem i statusem | `lang`, `project`, `level?` | `ProjectGrid` | nie |
 | `Gallery` | Siatka zdjęć i podgląd pełnoekranowy z danymi sesji | `lang`, `photos`, `limit?` | strona główna, galeria | tak: podgląd, strzałki |
-| `PostList` | Lista wpisów z miniaturami | `lang`, `posts` | strona główna, lista wpisów | nie |
+| `PostList` | Lista wpisów z miniaturami | `lang`, `posts`, `level?` (poziom nagłówków tytułów: 2 lub 3) | strona główna, lista wpisów | nie |
 | `Downloads` | Ramka „Do pobrania” z rozmiarem plików | `lang`, `files` | wpis, wydarzenie, projekt, podstrona | nie |
 | `MoonCalendar` | Kalendarz faz Księżyca na miesiąc | `year`, `month`, `lang` | wpisy MDX | nie |
 | `Uwaga` | Wyróżniona ramka w tekście (informacja / ostrzeżenie) | `rodzaj?` (`info`, `ostrzezenie`), `tytul?` + treść w środku | wpisy MDX | nie |
@@ -265,7 +267,8 @@ Strona projektowana jest najpierw na telefon. Większe ekrany dostają więcej k
 | 560 px | miniatura wpisu obok tekstu zamiast nad nim |
 | 600 px | w galerii widać dane ekspozycji pod miniaturą |
 | 900 px | galeria w 3 kolumnach, pierwsze zdjęcie powiększone; „Niebo dziś” w jednym wierszu |
-| 960 px | menu zawsze widoczne zamiast przycisku „Menu”; hero w dwóch kolumnach; trzy wydarzenia obok siebie |
+| 960 px | hero w dwóch kolumnach; trzy wydarzenia obok siebie |
+| 1100 px | menu zawsze widoczne zamiast przycisku „Menu” |
 
 ## Skrypty działające w przeglądarce
 
@@ -273,6 +276,7 @@ Strona projektowana jest najpierw na telefon. Większe ekrany dostają więcej k
 | --- | --- | --- | --- |
 | Motyw i tryb nocny | `Header.astro`, `Base.astro` | `[data-theme-toggle]`, `[data-night-toggle]`, atrybuty `data-theme`, `data-night` na `<html>` | motyw według systemu, bez przełączania |
 | Menu na dużym ekranie | `Header.astro` | `details.menu` | menu rozwijane przyciskiem |
+| Przewijanie szerokich tabel i wzorów z klawiatury | `Base.astro` | `.prose table`, `.prose .katex-display` (dostają `tabindex`, gdy są szersze niż ekran) | przewijanie tylko myszą/palcem |
 | Mapa nieba | `SkyChart.astro` | `figure.sky`, `<canvas>` | komunikat „Mapa nieba wymaga JavaScriptu” |
 | Niebo dziś | `SkyToday.astro` | `section.today [data-f]` | wartości z dnia budowania strony |
 | Odliczanie | `Countdown.astro` | `[data-countdown]` wewnątrz elementu z `data-start` i `data-end` | brak odliczania |
@@ -302,3 +306,5 @@ Strona projektowana jest najpierw na telefon. Większe ekrany dostają więcej k
 | Sveltia CMS (ładowany z unpkg w `/admin/`) | Panel redakcyjny | MIT |
 
 Dokładne wersje są w `package.json`. Aktualizacje: [Utrzymanie](utrzymanie.md#aktualizacje-bibliotek).
+
+Licencje bibliotek i danych, które trafiają do przeglądarki odwiedzających (dane gwiazd, Astronomy Engine, KaTeX, czcionki), są zbierane automatycznie przed każdym budowaniem do `public/licencje.txt` (skrypt `scripts/build-licenses.mjs`). Link „Licencje” w stopce spełnia warunek tych licencji: dołączenie informacji o autorze i treści licencji. Nie usuwaj go. Dodając nową bibliotekę używaną w przeglądarce, dopisz ją w tym skrypcie.

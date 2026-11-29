@@ -36,6 +36,10 @@ const labels = {
       <label><input id="sky-names" type="checkbox" checked /> {t('sky.labels')}</label>
     </div>
     <p class="sky-hint">{t('sky.hint')}</p>
+    <details class="sky-list">
+      <summary>{t('sky.list')}</summary>
+      <ul></ul>
+    </details>
   </figcaption>
 </figure>
 
@@ -44,7 +48,7 @@ const labels = {
   import sky from '../data/sky.json';
 
   type Star = [number, number, number, number, string?, string?];
-  type Obj = { x: number; y: number; r: number; label: string };
+  type Obj = { x: number; y: number; r: number; label: string; body?: boolean };
 
   const D = Math.PI / 180;
   const root = document.querySelector<HTMLElement>('.sky')!;
@@ -64,6 +68,8 @@ const labels = {
 
   let size = 0, cx = 0, cy = 0, R = 0;
   let objects: Obj[] = [];
+  const list = root.querySelector<HTMLUListElement>('.sky-list ul')!;
+  let listed = '';
   let reveal = reduced ? 1 : 0; // jedyna animacja: gwiazdy pojawiają się od najjaśniejszych
 
   const css = (name: string) => getComputedStyle(document.documentElement).getPropertyValue(name).trim();
@@ -187,7 +193,7 @@ const labels = {
       if (!isMoon) { ctx.strokeStyle = teal; ctx.lineWidth = 1.25; ctx.beginPath(); ctx.arc(p.x, p.y, r + 3, 0, 2 * Math.PI); ctx.stroke(); }
       const name = L.planets[b];
       if (namesBox.checked) { ctx.fillStyle = gold; ctx.font = `700 12px ${css('--font-body')}`; ctx.textAlign = 'left'; ctx.fillText(name, p.x + r + 6, p.y - 6); ctx.font = `500 11px ${css('--font-body')}`; ctx.textAlign = 'center'; }
-      objects.push({ x: p.x, y: p.y, r: r + 10, label: `${name} · ${mag.toFixed(1)} mag · ${L.alt} ${Math.round(p.alt)}°` });
+      objects.push({ body: true, x: p.x, y: p.y, r: r + 10, label: `${name} · ${mag.toFixed(1).replace('.', L.locale === 'pl-PL' ? ',' : '.')} mag · ${L.alt} ${Math.round(p.alt)}°` });
     }
     // kierunki świata (wschód po lewej)
     ctx.fillStyle = css('--ink'); ctx.font = `700 13px ${css('--font-display')}`;
@@ -197,6 +203,12 @@ const labels = {
     ctx.fillText('W', cx + R + 11, cy + 5);
 
     clock.textContent = timeFmt.format(when);
+    // Ta sama informacja co w dymkach, jako tekst — dostępna z klawiatury i dla czytników ekranu.
+    const labels = objects.map((o) => o.label).join('\n');
+    if (labels !== listed && reveal >= 1) {
+      listed = labels;
+      list.replaceChildren(...[...objects].sort((a, b) => Number(!!b.body) - Number(!!a.body)).map((o) => Object.assign(document.createElement('li'), { textContent: o.label })));
+    }
     note.hidden = sunAlt < -6;
     note.textContent = sunAlt > 0 ? L.day : L.twilight;
   }
@@ -254,5 +266,8 @@ const labels = {
   .sky-toggles { display: flex; flex-wrap: wrap; gap: 6px 18px; }
   .sky-toggles input { accent-color: var(--gold); }
   .sky-hint { margin: 0; }
+  .sky-list summary { cursor: pointer; color: var(--ink); font-weight: 700; }
+  .sky-list ul { margin: 8px 0 0; padding-left: 1.2em; columns: 2 14rem; column-gap: 24px; }
+  .sky-list li { break-inside: avoid; }
   @media (max-width: 480px) { .sky-time { grid-template-columns: 1fr auto; } .sky-time input { grid-column: 1 / -1; grid-row: 2; } }
 </style>

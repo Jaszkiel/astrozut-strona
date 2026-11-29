@@ -135,17 +135,49 @@ Gdy nic nie pomaga: cofnij ostatnią zmianę (`git revert <commit>` albo przycis
 
 ## Dostępność
 
-Uczelnie publiczne podlegają ustawie o dostępności cyfrowej (standard WCAG 2.1). Czy dotyczy to strony koła — ustalcie z uczelnią; strona jest projektowana tak, żeby spełniać te wymagania. Przy dodawaniu treści pilnuj:
+Uczelnie publiczne podlegają ustawie o dostępności cyfrowej, która wymaga standardu **WCAG 2.1 na poziomie AA**. Czy dotyczy to strony koła — ustalcie z uczelnią; strona jest budowana tak, żeby go spełniać.
+
+### Stan po audycie (29 listopada 2026)
+
+| Sprawdzenie | Wynik |
+| --- | --- |
+| Test automatyczny axe-core (reguły WCAG 2.0/2.1/2.2 A i AA oraz dobre praktyki): 17 rodzajów stron × motyw ciemny, jasny i nocny × telefon i komputer | 0 błędów |
+| Kontrast tekstu we wszystkich trzech motywach | min. 4,5 : 1 wszędzie |
+| Strona przy szerokości 320 px (odpowiednik powiększenia 400%) | bez przewijania w poziomie |
+| Zwiększone odstępy tekstu (1.4.12) | bez ucinania i przewijania w poziomie |
+| Obsługa klawiaturą: kolejność, widoczny fokus, link „Przejdź do treści”, podgląd zdjęć (Enter, strzałki, Esc, powrót fokusu) | działa |
+| Mapa nieba | ma tekstową alternatywę: rozwijaną listę obiektów nad horyzontem |
+| Język fragmentów (polski tekst na stronie angielskiej) | oznaczony atrybutem `lang` |
+
+Testy automatyczne wychwytują ok. 30–40% problemów. **Czego audyt nie objął:** testu z prawdziwym czytnikiem ekranu (NVDA w Windows, VoiceOver w iPhonie) — warto, żeby ktoś zrobił go przed startem; jakości opisów alternatywnych (to zadanie redaktorów); dostępności plików PDF (przykładowy PDF z wersji 0 nie jest otagowany); panelu `/admin/` (to narzędzie zewnętrzne, nie część strony).
+
+**Jeśli strona podlega ustawie**, trzeba też opublikować **deklarację dostępności** według wzoru ministerstwa i podać kontakt w sprawach dostępności. Zwykle przygotowuje się ją z koordynatorem dostępności uczelni — można ją dodać jako podstronę (`src/content/pages/deklaracja-dostepnosci/`) z linkiem w stopce.
+
+### Jak sprawdzać po zmianach
+
+- Rozszerzenie przeglądarki **axe DevTools** albo **WAVE** — uruchom na zmienionej stronie, w obu motywach.
+- **Lighthouse** w Chrome (F12 → Lighthouse → Accessibility).
+- Przejdź stronę samym klawiszem Tab: każdy element musi być osiągalny i mieć widoczne obramowanie.
+- Ustaw w przeglądarce powiększenie 400% (lub szerokość 320 px) — nic nie może wychodzić poza ekran.
+- Nowe kolory: kontrast min. 4,5 : 1 ([Modyfikacje → Kolory](modyfikacje.md#kolory)), także w trybie nocnym.
+
+### Przy dodawaniu treści
 
 - [ ] każde zdjęcie ma opis alternatywny (`coverAlt`, `alt`, tekst w `![…]`), a zdjęcie czysto dekoracyjne — pusty opis
 - [ ] śródtytuły po kolei (`##`, potem `###`), bez przeskakiwania poziomów
+- [ ] nagłówki kolumn tabel zawierają tekst, nie tylko wzór
 - [ ] linki mają opisowy tekst („pobierz ściągawkę (PDF)”, nie „kliknij tutaj”)
 - [ ] informacja nie jest przekazywana samym kolorem
-- [ ] nowe kolory spełniają kontrast 4,5 : 1 ([Modyfikacje → Kolory](modyfikacje.md#kolory))
-- [ ] PDF-y są tekstowe (nie skany) i mają tytuł
+- [ ] PDF-y są tekstowe (nie skany), otagowane i mają tytuł — w Wordzie/PowerPoincie: Zapisz jako PDF z zaznaczoną opcją „Znaczniki struktury dokumentu dla ułatwień dostępu”
 - [ ] wideo ma napisy
 
-Strona już ma: przejście klawiaturą z widocznym obramowaniem fokusu, link „Przejdź do treści”, wyłączanie animacji przy ustawieniu systemowym „ogranicz ruch”, motyw jasny, czytelne czcionki, poprawne języki stron (`lang`).
+### Przy zmianach w kodzie
+
+- Nazwa przycisku lub linku dla czytnika ekranu musi zawierać jego widoczny tekst (nie nadpisuj go innym `aria-label`).
+- Nowy element przewijany w poziomie potrzebuje `tabindex="0"` albo musi zawierać linki/przyciski.
+- Informację pokazywaną tylko po najechaniu myszą podaj też tekstem.
+- Polski tekst na stronie angielskiej oznacz `lang="pl"`.
+- Animacje wyłączaj przy `prefers-reduced-motion: reduce` (jest już w `global.css`).
 
 ## Dane osobowe, prawa autorskie, licencje
 
@@ -161,7 +193,9 @@ Strona już ma: przejście klawiaturą z widocznym obramowaniem fokusu, link „
 - Autorzy wpisów i zdjęć zachowują prawa. Proponowana zasada (do przyjęcia przez zarząd): treści publikowane na licencji CC BY 4.0, chyba że autor zastrzeże inaczej — wtedy dopisz licencję we wpisie lub w podpisie.
 - Cudze grafiki tylko na zgodnej licencji, z podaniem autora i źródła.
 
-**Licencje oprogramowania:** Astro i pozostałe biblioteki są darmowe i otwarte (MIT, BSD, Apache, OFL) — szczegóły w [Budowie strony → Biblioteki](budowa-strony.md#biblioteki). Wymóg praktyczny: zachować podpis autora danych gwiazd (d3-celestial) w stopce. Jeśli repozytorium będzie publiczne, dodaj plik `LICENSE` dla kodu strony (np. MIT).
+**Licencje oprogramowania i danych:** Astro i pozostałe biblioteki są darmowe i otwarte (MIT, BSD, Apache, OFL) — szczegóły w [Budowie strony → Biblioteki](budowa-strony.md#biblioteki). Licencje wymagają dołączenia informacji o autorach i treści licencji — robi to automatycznie plik `/licencje.txt` z linkiem w stopce. Nie usuwaj podpisu w stopce ani tego linku.
+
+**Mapa nieba:** rysunek i kod są własne (część tej strony). Dane gwiazd i linie gwiazdozbiorów pochodzą z projektu d3-celestial (Olaf Frohn, licencja BSD-3), który opracował je z katalogów naukowych (Hipparcos/XHIP) i strony gwiazdozbiorów IAU. Pozycje Księżyca i planet liczy biblioteka Astronomy Engine (Don Cross, MIT). Same fakty astronomiczne (położenia, jasności, nazwy) nie podlegają prawu autorskiemu, ale zestawienia danych mogą być chronione jako bazy danych — licencja BSD-3 na to zezwala pod warunkiem podania autora. Jeśli repozytorium będzie publiczne, dodaj plik `LICENSE` dla kodu strony (np. MIT).
 
 To informacje ogólne, nie porada prawna. W razie wątpliwości pytaj inspektora ochrony danych i dział prawny uczelni.
 
@@ -178,6 +212,8 @@ To informacje ogólne, nie porada prawna. W razie wątpliwości pytaj inspektora
 | Przegląd zmian w panelu | przez osobną gałąź | Zależy od wsparcia „editorial workflow” w Sveltia CMS |
 | Zdjęcia zarządu na stronie O nas | brak | Można dodać jako zdjęcia w treści podstrony |
 | Nieistniejące daty w nagłówku (np. 31 kwietnia) | nie są odrzucane | Format YAML „przelicza” je na inną datę — sprawdzaj w podglądzie |
+| Dzielenie długich słów w nagłówkach | zależy od przeglądarki | Na bardzo wąskich ekranach długie słowa (np. „Astrofotografia”) są dzielone z łącznikiem, jeśli przeglądarka ma słownik polski, a jeśli nie — łamane bez łącznika |
+| Deklaracja dostępności | brak | Wymagana, jeśli strona podlega ustawie — patrz [Dostępność](#dostępność) |
 
 ## Decyzje projektowe
 
@@ -210,3 +246,4 @@ Wersja 0 zawiera dane przykładowe. Przed publicznym startem:
 - [ ] Automatyczna publikacja i codzienna przebudowa działają
 - [ ] Sprawdzenie na telefonie i komputerze, w obu językach i motywach
 - [ ] Ustalone z uczelnią: polityka prywatności, deklaracja dostępności, użycie znaku uczelni
+- [ ] Test z czytnikiem ekranu (NVDA lub VoiceOver) na stronie głównej, wpisie i wydarzeniu

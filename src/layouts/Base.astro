@@ -51,5 +51,17 @@ const canonical = new URL(Astro.url.pathname, Astro.site);
       <slot />
     </main>
     <Footer lang={lang} />
+    <script>
+      // Szerokie tabele i wzory przewijają się w poziomie. Żeby dało się je przewinąć
+      // z klawiatury (WCAG 2.1.1), dostają tabindex, gdy faktycznie są szersze niż ekran.
+      const mark = () =>
+        document.querySelectorAll<HTMLElement>('.prose table, .prose .katex-display').forEach((el) => {
+          const scrolls = el.scrollWidth > el.clientWidth + 1;
+          if (scrolls) el.tabIndex = 0;
+          else el.removeAttribute('tabindex');
+        });
+      mark();
+      addEventListener('resize', mark);
+    </script>
   </body>
 </html>

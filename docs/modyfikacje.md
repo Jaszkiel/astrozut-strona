@@ -68,7 +68,7 @@ export const menu: MenuItem[] = [
 - **Zmiana kolejności:** przestaw linie.
 - Pozycja menu jest podświetlona, gdy jesteś na tej stronie lub jej podstronie.
 
-**Ile pozycji:** na komputerze menu i przyciski (język, motyw, tryb nocny) mieszczą się w jednym wierszu przy 6–7 krótkich pozycjach. Po dodaniu pozycji sprawdź szerokość ok. 1000 px. Mniej ważne strony lepiej dać do stopki.
+**Ile pozycji:** od szerokości 1100 px menu i przyciski (język, motyw, tryb nocny) są w jednym wierszu; obecnie mieści się tam 6–7 krótkich pozycji. Po dodaniu pozycji sprawdź szerokość 1100 px. Jeśli pasek się zawija, podnieś próg `1100px` w `src/components/Header.astro` (w CSS i w skrypcie). Mniej ważne strony lepiej dać do stopki.
 
 **Linki w stopce** (kolumna „Na stronie”) — lista `footerMenu` w tym samym pliku, ten sam zapis.
 

@@ -18,22 +18,23 @@ const lang = Astro.params.lang as Lang;
 const t = tr(lang);
 const { Content } = await render(event);
 const d = event.data;
+const fb = event.fallback ? 'pl' : undefined; // treść po polsku na stronie angielskiej
 ---
 <Base lang={lang} title={d.title} description={d.description}>
   <article class="wrap ev" data-start={d.start.toISOString()} data-end={(d.end ?? d.start).toISOString()}>
     <p class="meta"><a href={url(lang, 'events')}>{t('events.all')}</a> <span class="chip">{t(`kind.${d.kind}`)}</span>{d.weatherDependent && <span class="chip">{t('events.weather')}</span>}{event.fallback && <span class="chip">{t('blog.only')}</span>}</p>
-    <h1>{d.title}</h1>
-    <p class="lead">{d.description}</p>
+    <h1 lang={fb}>{d.title}</h1>
+    <p class="lead" lang={fb}>{d.description}</p>
     <p class="countdown" data-countdown data-label-in={t('events.in')} data-label-now={t('events.now')}></p>
     <dl class="facts">
       <div><dt>{t('events.when')}</dt><dd class="tnum">{fmtDate(d.start, lang)}, {fmtTime(d.start, lang)}{d.end && `–${fmtTime(d.end, lang)}`}</dd></div>
-      <div><dt>{t('events.where')}</dt><dd>{d.place}</dd></div>
+      <div><dt>{t('events.where')}</dt><dd lang={fb}>{d.place}</dd></div>
     </dl>
     <div class="actions">
       {d.signup && <a class="btn btn-primary" href={d.signup}>{t('events.signup')}</a>}
       <a class="btn btn-ghost" href={`/${lang}/events/${event.slug}.ics`}>{t('events.ics')}</a>
     </div>
-    <div class="prose"><Content /></div>
+    <div class="prose" lang={fb}><Content /></div>
     <Downloads lang={lang} files={d.files} />
   </article>
   <Countdown />

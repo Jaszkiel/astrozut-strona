@@ -24,30 +24,34 @@ const cells = Array.from({ length: days }, (_, i) => {
   return { day: i + 1, f, waxing: A.MoonPhase(t) < 180, q: quarters.get(i + 1) };
 });
 const weekdays = Array.from({ length: 7 }, (_, i) => new Intl.DateTimeFormat(loc, { weekday: 'short' }).format(new Date(Date.UTC(2024, 0, 1 + i))));
+const dayName = (d: number) => new Intl.DateTimeFormat(loc, { day: 'numeric', month: 'long', timeZone: 'UTC' }).format(new Date(Date.UTC(year, month - 1, d)));
 const title = new Intl.DateTimeFormat(loc, { month: 'long', year: 'numeric', timeZone: 'UTC' }).format(new Date(Date.UTC(year, month - 1, 15)));
 ---
 <figure class="moon-cal not-prose">
   <figcaption>{title}</figcaption>
-  <div class="grid" role="table" aria-label={title}>
-    {weekdays.map((w) => <div class="wd" role="columnheader">{w}</div>)}
-    {Array.from({ length: first }, () => <div aria-hidden="true"></div>)}
-    {cells.map((c) => (
-      <div class:list={['day', { q: c.q !== undefined }]} role="cell">
-        <span class="n">{c.day}</span>
+  <div class="grid wds" aria-hidden="true">
+    {weekdays.map((w) => <span class="wd">{w}</span>)}
+  </div>
+  <ol class="grid" aria-label={title}>
+    {cells.map((c, i) => (
+      <li class:list={['day', { q: c.q !== undefined }]} style={i === 0 ? `grid-column-start: ${first + 1}` : undefined}>
+        <span class="visually-hidden">{dayName(c.day)}: {lang === 'pl' ? 'oświetlenie' : 'illuminated'} </span>
+        <span class="n" aria-hidden="true">{c.day}</span>
         <svg viewBox="-22 -22 44 44" width="30" height="30" aria-hidden="true">
           <circle r="20" class="dark" />
           <path d={moonPath(c.f, c.waxing)} class="lit" />
         </svg>
         <span class="pct">{Math.round(c.f * 100)}%</span>
         {c.q !== undefined && <span class="ql">{quarterName[c.q]}</span>}
-      </div>
+      </li>
     ))}
-  </div>
+  </ol>
 </figure>
 <style>
   .moon-cal { margin: 1.6em 0; border: 1px solid var(--line); border-radius: var(--radius); padding: 16px; background: var(--surface); }
   figcaption { font: 600 var(--step-1)/1.2 var(--font-display); margin-bottom: 12px; text-transform: capitalize; color: var(--ink) !important; font-size: var(--step-1) !important; }
-  .grid { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 4px; }
+  .grid { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 4px; list-style: none; margin: 0; padding: 0; }
+  .wds { margin-bottom: 4px; }
   .wd { font-size: 0.75rem; color: var(--muted); text-align: center; padding-bottom: 4px; }
   .day { display: grid; justify-items: center; gap: 2px; padding: 6px 2px; border-radius: 6px; font-variant-numeric: tabular-nums; }
   .day.q { background: var(--surface-2); outline: 1px solid var(--gold); }
