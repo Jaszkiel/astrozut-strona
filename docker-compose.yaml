@@ -1,0 +1,23 @@
+services:
+  strona:                      # pełny serwer: PHP + GD
+    build:
+      context: .
+      args:
+        PHP: "${PHP:-8.4}"
+    ports: ["8080:80"]
+    volumes:
+      - ./public_html:/var/www/html
+
+  bez-gd:                      # serwer bez GD: sprawdza, czy strona działa bez miniatur
+    image: docker.io/library/php:8.4-apache
+    ports: ["8081:80"]
+    volumes:
+      - ./public_html:/var/www/html
+    profiles: [bez-gd]
+
+  podfolder:                   # strona w /test/, tak jak podgląd przed publikacją
+    image: docker.io/library/php:8.4-apache
+    ports: ["8082:80"]
+    volumes:
+      - ./public_html:/var/www/html/test
+    profiles: [podfolder]

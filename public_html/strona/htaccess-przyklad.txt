@@ -1,0 +1,37 @@
+# OPCJONALNE ustawienia serwera Apache.
+# Jak użyć: skopiuj ten plik do katalogu public_html i zmień nazwę na .htaccess
+# Jeśli po tym strona pokaże „500 Internal Server Error” — usuń .htaccess (serwer nie pozwala na te ustawienia)
+# i spróbuj ponownie, zostawiając tylko część linii.
+
+# Własna strona „nie znaleziono”
+ErrorDocument 404 /404.php
+
+# Nie pokazuj listy plików w katalogach bez strony
+Options -Indexes
+
+# Nie wysyłaj plików pomocniczych na zewnątrz
+<FilesMatch "\.(txt|md)$">
+  # opisy i wpisy są czytane przez PHP, nie muszą być dostępne bezpośrednio
+  # (licencje.txt zostaje dostępny dzięki wyjątkowi niżej)
+  Require all denied
+</FilesMatch>
+<Files "licencje.txt">
+  Require all granted
+</Files>
+
+# Pamięć podręczna przeglądarki dla czcionek, bibliotek i obrazków (30 dni)
+<IfModule mod_expires.c>
+  ExpiresActive On
+  ExpiresByType font/woff2 "access plus 30 days"
+  ExpiresByType image/svg+xml "access plus 30 days"
+  ExpiresByType text/css "access plus 7 days"
+  ExpiresByType application/javascript "access plus 7 days"
+  ExpiresByType text/javascript "access plus 7 days"
+</IfModule>
+
+# Wymuszenie HTTPS — odkomentuj (usuń #), gdy strona działa już pod https://
+# <IfModule mod_rewrite.c>
+#   RewriteEngine On
+#   RewriteCond %{HTTPS} !=on
+#   RewriteRule ^ https://%{HTTP_HOST}%{REQUEST_URI} [L,R=301]
+# </IfModule>

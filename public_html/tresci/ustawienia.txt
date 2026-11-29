@@ -1,0 +1,11 @@
+Nazwa: SKN AstroZUT
+Pełna nazwa: Studenckie Koło Naukowe AstroZUT
+Uczelnia: Wydział Inżynierii Mechanicznej i Mechatroniki, Zachodniopomorski Uniwersytet Technologiczny w Szczecinie
+E-mail: astrozut@zut.edu.pl
+Miejsce obserwacji: Dach Budynku Jednostek Międzywydziałowych ZUT
+Szerokość geograficzna: 53.4248
+Długość geograficzna: 14.5375
+
+# Linie zaczynające się od # to komentarze — strona je pomija.
+# Szerokość i długość geograficzną miejsca obserwacji odczytasz z Map Google
+# (prawy przycisk na mapie → pierwsza liczba to szerokość, druga to długość).
